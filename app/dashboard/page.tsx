@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  ArrowRight, CalendarDays, ChartNoAxesCombined, CirclePlus, Clock3,
-  FileText, Instagram, MessageCircle, Send, Users, Youtube,
-  Store, Package, Globe2, ShoppingBag, PlugZap
+  Activity, ArrowRight, CalendarDays, ChartNoAxesCombined, CirclePlus,
+  Clock3, FileText, Globe2, MessageCircle, Package, PlugZap,
+  ShoppingBag, Store, Users, Instagram, Youtube
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +13,8 @@ const number = (value: number) => new Intl.NumberFormat("fr-FR").format(value);
 const platformNames: Record<string, string> = {
   instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok",
   youtube: "YouTube", linkedin: "LinkedIn", x: "X",
-  meta_ads: "Meta Ads", ga4: "Google Analytics 4"
+  meta_ads: "Meta Ads", ga4: "Google Analytics 4", shopify: "Shopify",
+  chariow: "Chariow", maketou: "Maketou"
 };
 
 export default async function DashboardPage() {
@@ -49,7 +50,7 @@ export default async function DashboardPage() {
 
   const [connectionsResult, postsResult, projectsResult, salesResult, productsResult] = await Promise.all([
     supabase.from("integration_connections")
-      .select("id,provider,display_name,status,last_synced_at")
+      .select("id,provider,display_name,status,last_synced_at,sync_status")
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: false })
       .limit(100),
@@ -77,128 +78,169 @@ export default async function DashboardPage() {
   const trackedApps = activeProjects.filter((project) => project.platform !== "ecommerce").length;
   const importedSales = salesResult.count || 0;
   const importedProducts = productsResult.count || 0;
-  const connectedTools = connections.filter((item) => item.status === "connected").length;
-  const connected = connections.filter((item) => item.status === "connected" && ["instagram", "facebook", "tiktok", "youtube", "linkedin", "x"].includes(String(item.provider)));
+  const connected = connections.filter((item) => item.status === "connected");
   const scheduled = posts.filter((item) => item.status === "scheduled" && item.scheduled_at && new Date(item.scheduled_at).getTime() >= Date.now());
   const drafts = posts.filter((item) => item.status === "draft");
   const published = posts.filter((item) => item.status === "published");
   const upcoming = scheduled.slice().sort((a, b) =>
     String(a.scheduled_at || "").localeCompare(String(b.scheduled_at || ""))
   ).slice(0, 5);
-
   const welcomeName = user.user_metadata?.full_name
-    ? String(user.user_metadata.full_name).split(" ")[0]
+    ? String(user.user_metadata.full_name).trim().split(" ")[0]
     : "Bienvenue";
+  const connectedSocial = connected.filter(item =>
+    ["instagram", "facebook", "tiktok", "youtube", "linkedin", "x"].includes(String(item.provider))
+  ).length;
 
   return (
-    <main className="dashboard-main zenit-home">
-      <header className="dashboard-header">
+    <main className="dashboard-main zenit-overview">
+      <header className="dashboard-header overview-page-header">
         <div>
-          <div className="eyebrow">ZENIT / ESPACE DE PILOTAGE</div>
-          <h1>{welcomeName === "Bienvenue" ? "Votre espace." : "Bonjour " + welcomeName + "."}</h1>
-          <p>{workspace?.name || "Votre espace de travail"} · Gérez votre présence numérique depuis un seul endroit.</p>
+          <div className="eyebrow">ZENIT / VOTRE ESPACE DE PILOTAGE</div>
+          <h1>{welcomeName === "Bienvenue" ? "Votre tableau de bord" : "Bonjour " + welcomeName + " !"}</h1>
+          <p>{workspace?.name || "Votre espace de travail"} · Retrouvez ici l’essentiel de votre activité.</p>
         </div>
-        <span className="status-pill"><i /> Espace actif</span>
+        <div className="overview-header-actions">
+          <Link href="/dashboard/analyses" className="overview-text-link">Vue détaillée <ArrowRight size={15} /></Link>
+          <Link href="/dashboard/integrations" className="button"><PlugZap size={16} /> Connecter un outil</Link>
+        </div>
       </header>
 
-      <section className="home-welcome">
-        <div className="home-welcome-copy">
-          <span className="home-kicker">VOTRE CENTRE DE PILOTAGE DIGITAL</span>
-          <h2>Votre business.<br /><em>Vos performances.</em></h2>
-          <p>Suivez vos réseaux sociaux, vos boutiques en ligne et vos applications SaaS depuis un seul espace. Zenit rassemble vos indicateurs pour vous aider à prendre de meilleures décisions.</p>
-          <div className="home-actions">
-            <Link href="/dashboard/analyses" className="button">Voir mes performances <ArrowRight size={16} /></Link>
-            <Link href="/dashboard/integrations" className="home-secondary-link">Connecter mes outils</Link>
+      <section className="overview-hero">
+        <div className="overview-hero-copy">
+          <span className="overview-hero-kicker">TOUT VOTRE BUSINESS, UN SEUL ESPACE</span>
+          <h2>Une vision claire.<br /><em>De meilleures décisions.</em></h2>
+          <p>Centralisez vos réseaux sociaux, vos boutiques en ligne et vos applications. Zenit rassemble les données autorisées pour vous aider à suivre votre croissance.</p>
+          <div className="overview-hero-actions">
+            <Link href="/dashboard/planification" className="overview-hero-primary"><CirclePlus size={16} /> Planifier un contenu</Link>
+            <Link href="/dashboard/analyses" className="overview-hero-secondary">Consulter mes analyses <ArrowRight size={15} /></Link>
           </div>
         </div>
-        <div className="home-welcome-art" aria-label="Aperçu de la planification">
-          <div className="home-art-top"><span>VOTRE SEMAINE</span><span>APERÇU</span></div>
-          <div className="home-art-days"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span></div>
-          <div className="home-art-lines">
-            <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+        <div className="overview-hero-panel">
+          <div className="overview-hero-panel-head"><span>VOTRE ESPACE</span><span><i /> EN DIRECT</span></div>
+          <div className="overview-hero-panel-number">{number(connected.length)}</div>
+          <b>outils connectés</b>
+          <p>Les données apparaissent ici après l’autorisation et la première synchronisation du fournisseur.</p>
+          <div className="overview-provider-dots">
+            <span><Instagram size={14}/></span><span><Youtube size={14}/></span><span><Store size={14}/></span><span><Globe2 size={14}/></span>
           </div>
-          <div className="home-art-post post-one"><Instagram size={13} /> Idée de publication</div>
-          <div className="home-art-post post-two"><Youtube size={13} /> Vidéo de la semaine</div>
-          <div className="home-art-post post-three"><MessageCircle size={13} /> Répondre aux clients</div>
         </div>
       </section>
 
-      <section className="home-kpis">
-        <article><span><Users size={16} /> Comptes connectés</span><b>{number(connected.length)}</b><small>Autorisations actives dans Zenit</small></article>
-        <article><span><CalendarDays size={16} /> Publications programmées</span><b>{number(scheduled.length)}</b><small>Contenus enregistrés dans le planning</small></article>
-        <article><span><FileText size={16} /> Brouillons</span><b>{number(drafts.length)}</b><small>Idées et contenus à finaliser</small></article>
-        <article><span><ChartNoAxesCombined size={16} /> Publications publiées</span><b>{number(published.length)}</b><small>Contenus marqués comme publiés</small></article>
+      <section className="overview-section">
+        <div className="overview-section-heading">
+          <div><span className="eyebrow">VUE RAPIDE</span><h2>Les chiffres clés</h2></div>
+          <span className="overview-period"><Activity size={14} /> Données actuellement enregistrées</span>
+        </div>
+        <div className="overview-metrics-grid">
+          <article className="overview-metric-card">
+            <span className="overview-metric-icon blue"><Users size={19}/></span>
+            <div><small>Réseaux connectés</small><b>{number(connectedSocial)}</b><em>Comptes sociaux autorisés</em></div>
+            <Link href="/dashboard/reseaux-sociaux" aria-label="Gérer les réseaux sociaux"><ArrowRight size={16}/></Link>
+          </article>
+          <article className="overview-metric-card">
+            <span className="overview-metric-icon violet"><CalendarDays size={19}/></span>
+            <div><small>Contenus programmés</small><b>{number(scheduled.length)}</b><em>À publier prochainement</em></div>
+            <Link href="/dashboard/planification" aria-label="Ouvrir le planning"><ArrowRight size={16}/></Link>
+          </article>
+          <article className="overview-metric-card">
+            <span className="overview-metric-icon green"><ShoppingBag size={19}/></span>
+            <div><small>Ventes importées</small><b>{number(importedSales)}</b><em>Transactions reçues par Zenit</em></div>
+            <Link href="/dashboard/boutiques" aria-label="Voir les ventes"><ArrowRight size={16}/></Link>
+          </article>
+          <article className="overview-metric-card">
+            <span className="overview-metric-icon orange"><Package size={19}/></span>
+            <div><small>Produits synchronisés</small><b>{number(importedProducts)}</b><em>Catalogue importé</em></div>
+            <Link href="/dashboard/produits-numeriques" aria-label="Voir les produits"><ArrowRight size={16}/></Link>
+          </article>
+        </div>
       </section>
 
-      <section className="home-business-kpis">
-        <article><span><Store size={20} /> Boutiques suivies</span><b>{number(trackedStores)}</b><small>Shopify, Chariow et autres commerces</small><Link href="/dashboard/boutiques">Gérer mes boutiques <ArrowRight size={14}/></Link></article>
-        <article><span><ShoppingBag size={20} /> Ventes importées</span><b>{number(importedSales)}</b><small>Transactions réellement reçues</small><Link href="/dashboard/boutiques">Voir mes ventes <ArrowRight size={14}/></Link></article>
-        <article><span><Package size={20} /> Produits synchronisés</span><b>{number(importedProducts)}</b><small>Catalogue des boutiques connectées</small><Link href="/dashboard/produits-numeriques">Voir mon catalogue <ArrowRight size={14}/></Link></article>
-        <article><span><Globe2 size={20} /> Sites et SaaS suivis</span><b>{number(trackedApps)}</b><small>Applications et sites enregistrés</small><Link href="/dashboard/saas">Piloter mes applications <ArrowRight size={14}/></Link></article>
+      <section className="overview-secondary-stats">
+        <div><span>Brouillons</span><b>{number(drafts.length)}</b></div>
+        <div><span>Publications déjà marquées publiées</span><b>{number(published.length)}</b></div>
+        <div><span>Boutiques suivies</span><b>{number(trackedStores)}</b></div>
+        <div><span>Sites et SaaS suivis</span><b>{number(trackedApps)}</b></div>
       </section>
 
-      <section className="home-main-grid">
-        <article className="home-panel home-upcoming">
-          <div className="home-panel-heading">
-            <div><span className="eyebrow">VOTRE CALENDRIER</span><h2>À venir</h2></div>
-            <Link href="/dashboard/planification">Tout voir <ArrowRight size={14} /></Link>
+      <section className="overview-content-grid">
+        <article className="overview-panel">
+          <div className="overview-panel-heading">
+            <div><span className="eyebrow">PLANIFICATION</span><h2>Prochaines publications</h2></div>
+            <Link href="/dashboard/planification">Ouvrir le calendrier <ArrowRight size={14}/></Link>
           </div>
           {upcoming.length === 0 ? (
-            <div className="home-empty">
-              <CalendarDays size={24} />
-              <b>Votre calendrier est encore vide</b>
-              <p>Ajoutez votre première publication pour organiser les prochains jours.</p>
-              <Link href="/dashboard/planification" className="button"><CirclePlus size={15} /> Créer un contenu</Link>
+            <div className="overview-empty">
+              <span><CalendarDays size={22}/></span>
+              <b>Votre calendrier est prêt</b>
+              <p>Programmez votre premier contenu pour organiser vos prochaines publications.</p>
+              <Link href="/dashboard/planification" className="overview-empty-action">Créer une publication <ArrowRight size={14}/></Link>
             </div>
           ) : (
-            <div className="home-upcoming-list">
-              {upcoming.map((post) => (
-                <div className="home-upcoming-row" key={post.id}>
-                  <div className="home-date-mark">
+            <div className="overview-upcoming-list">
+              {upcoming.map(post => (
+                <div className="overview-upcoming-item" key={post.id}>
+                  <div className="overview-date-tile">
                     <b>{post.scheduled_at ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", timeZone: post.timezone || "Africa/Lome" }).format(new Date(post.scheduled_at)) : "—"}</b>
                     <small>{post.scheduled_at ? new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: post.timezone || "Africa/Lome" }).format(new Date(post.scheduled_at)) : ""}</small>
                   </div>
-                  <div className="home-upcoming-copy"><b>{post.title}</b><small>{(post.platforms || []).map((id: string) => platformNames[id] || id).join(" · ")}</small></div>
-                  <span className="home-post-time"><Clock3 size={13} />{post.scheduled_at ? new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: post.timezone || "Africa/Lome" }).format(new Date(post.scheduled_at)) : ""}</span>
+                  <div className="overview-upcoming-copy"><b>{post.title || "Publication sans titre"}</b><small>{(post.platforms || []).map((id: string) => platformNames[id] || id).join(" · ")}</small></div>
+                  <span className="overview-time"><Clock3 size={13}/>{post.scheduled_at ? new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: post.timezone || "Africa/Lome" }).format(new Date(post.scheduled_at)) : ""}</span>
                 </div>
               ))}
             </div>
           )}
         </article>
 
-        <article className="home-panel home-connect-panel">
-          <div className="home-panel-heading"><div><span className="eyebrow">VOS INTÉGRATIONS</span><h2>Outils connectés</h2></div><Link href="/dashboard/integrations">Gérer <ArrowRight size={14} /></Link></div>
-          {connectedTools === 0 ? (
-            <div className="home-empty compact">
-              <Users size={23} />
-              <b>Aucun outil relié pour le moment</b>
-              <p>Connectez vos réseaux, vos boutiques et vos applications pour centraliser vos indicateurs.</p>
-              <Link href="/dashboard/integrations" className="home-outline-button">Ouvrir le catalogue <ArrowRight size={14} /></Link>
+        <article className="overview-panel">
+          <div className="overview-panel-heading">
+            <div><span className="eyebrow">VOS COMPTES</span><h2>Connexions actives</h2></div>
+            <Link href="/dashboard/integrations">Gérer <ArrowRight size={14}/></Link>
+          </div>
+          {connected.length === 0 ? (
+            <div className="overview-empty overview-empty-compact">
+              <span><PlugZap size={22}/></span>
+              <b>Aucune plateforme connectée</b>
+              <p>Choisissez un réseau ou une boutique. Vous serez redirigé vers son site officiel pour autoriser Zenit.</p>
+              <Link href="/dashboard/integrations" className="overview-empty-action">Voir les connexions <ArrowRight size={14}/></Link>
             </div>
           ) : (
-            <div className="home-connected-list">
-              {connections.filter((item) => item.status === "connected").slice(0, 6).map((item) => (
-                <div key={item.id}><span className="home-connection-icon">{String(item.provider).slice(0, 1).toUpperCase()}</span><b>{item.display_name}</b><small>{platformNames[item.provider] || item.provider}</small><i>Connecté</i></div>
+            <div className="overview-connected-list">
+              {connected.slice(0, 6).map(item => (
+                <div className="overview-connected-item" key={item.id}>
+                  <span className="overview-connected-icon">{String(item.provider).slice(0, 1).toUpperCase()}</span>
+                  <div><b>{item.display_name || platformNames[item.provider] || item.provider}</b><small>{platformNames[item.provider] || item.provider}</small></div>
+                  <i>Connecté</i>
+                </div>
               ))}
             </div>
           )}
         </article>
       </section>
 
-      <section className="home-tools">
-        <div className="home-panel-heading"><div><span className="eyebrow">VOTRE BOÎTE À OUTILS</span><h2>Les espaces Zenit</h2></div></div>
-        <div className="home-tool-grid">
-          <Link href="/dashboard/reseaux-sociaux"><Users /><b>Réseaux sociaux</b><span>Connecter Instagram, Facebook, TikTok, YouTube et LinkedIn</span><ArrowRight /></Link>
-          <Link href="/dashboard/planification"><CalendarDays /><b>Planification</b><span>Calendrier, brouillons et contenus programmés</span><ArrowRight /></Link>
-          <Link href="/dashboard/analyses"><ChartNoAxesCombined /><b>Analyses globales</b><span>Comprendre l'évolution de vos performances</span><ArrowRight /></Link>
-          <Link href="/dashboard/boutiques"><Store /><b>Boutiques et ventes</b><span>Shopify, Chariow et vos ventes en ligne</span><ArrowRight /></Link>
-          <Link href="/dashboard/produits-numeriques"><Package /><b>Produits numériques</b><span>Ebooks, formations et catalogue digital</span><ArrowRight /></Link>
-          <Link href="/dashboard/saas"><Globe2 /><b>Sites et SaaS</b><span>Suivre les visiteurs, inscriptions et événements métier</span><ArrowRight /></Link>
-          <Link href="/dashboard/integrations"><PlugZap /><b>Catalogue d’applications</b><span>Connecter vos outils et vos services</span><ArrowRight /></Link>
-          <Link href="/dashboard/inbox"><MessageCircle /><b>Boîte de réception</b><span>Centraliser les échanges avec votre audience</span><ArrowRight /></Link>
-          <Link href="/dashboard/rapports"><FileText /><b>Rapports</b><span>Préparer des bilans et partager vos résultats</span><ArrowRight /></Link>
-          <Link href="/dashboard/liens"><Send /><b>Liens intelligents</b><span>Rassembler vos liens et suivre les clics</span><ArrowRight /></Link>
-          <Link href="/dashboard/publicites"><ChartNoAxesCombined /><b>Publicités</b><span>Suivre les campagnes et les budgets</span><ArrowRight /></Link>
+      <section className="overview-workspaces">
+        <div className="overview-section-heading">
+          <div><span className="eyebrow">ACCÈS RAPIDE</span><h2>Vos espaces Zenit</h2><p>Retrouvez les outils essentiels pour gérer votre activité.</p></div>
+        </div>
+        <div className="overview-tool-grid">
+          <Link href="/dashboard/analyses" className="overview-tool-card">
+            <span className="overview-tool-icon blue"><ChartNoAxesCombined size={21}/></span><div><b>Analyses & performances</b><small>Mesurer l’évolution de mes indicateurs</small></div><ArrowRight size={16}/>
+          </Link>
+          <Link href="/dashboard/planification" className="overview-tool-card">
+            <span className="overview-tool-icon violet"><CalendarDays size={21}/></span><div><b>Planification</b><small>Organiser mes contenus et campagnes</small></div><ArrowRight size={16}/>
+          </Link>
+          <Link href="/dashboard/reseaux-sociaux" className="overview-tool-card">
+            <span className="overview-tool-icon coral"><Users size={21}/></span><div><b>Réseaux sociaux</b><small>Relier mes comptes professionnels</small></div><ArrowRight size={16}/>
+          </Link>
+          <Link href="/dashboard/boutiques" className="overview-tool-card">
+            <span className="overview-tool-icon green"><Store size={21}/></span><div><b>Boutiques & ventes</b><small>Suivre mes commandes et mes revenus</small></div><ArrowRight size={16}/>
+          </Link>
+          <Link href="/dashboard/produits-numeriques" className="overview-tool-card">
+            <span className="overview-tool-icon orange"><Package size={21}/></span><div><b>Produits numériques</b><small>Gérer mon catalogue digital</small></div><ArrowRight size={16}/>
+          </Link>
+          <Link href="/dashboard/saas" className="overview-tool-card">
+            <span className="overview-tool-icon slate"><Globe2 size={21}/></span><div><b>Sites & applications SaaS</b><small>Suivre le trafic et les événements métier</small></div><ArrowRight size={16}/>
+          </Link>
         </div>
       </section>
     </main>
