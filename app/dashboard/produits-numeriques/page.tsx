@@ -14,7 +14,8 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
   searchParams
  ]);
  const paramsValue=await params;const productProjectIds=(productSourcesResult.data||[]).map(source=>source.project_id).filter(Boolean) as string[];
- const {data:products}=productProjectIds.length?await supabase.from("tracked_projects").select("id,name,website_url,created_at,is_active").eq("workspace_id",membership.workspace_id).in("id",productProjectIds).order("created_at",{ascending:false}):{data:[]};
+ const {data:manualProductsData}=productProjectIds.length?await supabase.from("tracked_projects").select("id,name,website_url,created_at,is_active").eq("workspace_id",membership.workspace_id).in("id",productProjectIds).order("created_at",{ascending:false}):{data:[]};
+ const products=manualProductsData||[];
  const connections=connectionResult.data||[];
  const chariow=connections.find(connection=>connection.provider==="chariow"&&connection.status==="connected");
  const maketou=connections.find(connection=>connection.provider==="maketou"&&connection.status==="connected");
