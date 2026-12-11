@@ -54,7 +54,7 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
    </div>
    <div className="chariow-sync-row"><span>La synchronisation actualise le catalogue et les ventes.</span><Link className="button small" href="/dashboard/boutiques#chariow-details"><RefreshCw size={14}/> Ouvrir le centre de synchronisation</Link></div>
   </section>}
-  {!chariow&&isAdmin&&<section className="module-form-card">
+  {!chariow&&isAdmin&&<section id="chariow-connect" className="module-form-card">
    <div className="eyebrow">CONNEXION SÉCURISÉE</div><h2>Connecter votre boutique Chariow</h2>
    <p className="module-description">Dans Chariow, créez une clé API en lecture seule depuis les paramètres développeur de votre boutique, puis collez-la ici. Elle n’est jamais affichée à nouveau ni enregistrée dans le navigateur.</p>
    <form action={connectChariow} className="module-form">
