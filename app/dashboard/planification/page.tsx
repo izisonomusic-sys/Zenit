@@ -26,7 +26,7 @@ export default async function PlanningPage({
 
   const params = await searchParams;
   const currentMonth = new Date().toISOString().slice(0, 7);
-  const month = params.month && /^\\d{4}-(0[1-9]|1[0-2])$/.test(params.month)
+  const month = params.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(params.month)
     ? params.month
     : currentMonth;
 

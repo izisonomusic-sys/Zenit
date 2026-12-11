@@ -259,7 +259,8 @@ export default function PlannerClient({ month, posts }: { month: string; posts: 
               <div><span className="eyebrow">STUDIO SOCIAL / NOUVEAU CONTENU</span><h2 id="planner-composer-title">Créer une publication</h2><p>Préparez votre message et choisissez où et quand le partager.</p></div>
               <button type="button" className="planner-modal-close" onClick={() => setComposerOpen(false)} aria-label="Fermer"><X size={19} /></button>
             </header>
-            <form action={saveSocialPost} className="planner-form">\n              <input type="hidden" name="return_month" value={month} />
+            <form action={saveSocialPost} className="planner-form">
+              <input type="hidden" name="return_month" value={month} />
               <label className="planner-field-label">Titre interne <span>Facultatif</span>
                 <input name="title" maxLength={120} placeholder="Ex. Lancement de la nouvelle collection" />
               </label>
@@ -322,7 +323,8 @@ function PostRow({ post, month }: { post: PlannerPost; month: string }) {
         <div className="planner-network-labels">{post.platforms.map((id) => <span key={id}>{networks.find((network) => network.id === id)?.label || id}</span>)}</div>
       </div>
       <span className={"planner-status " + post.status}>{statusLabel(post.status)}</span>
-      <form action={deleteSocialPost}>\n        <input type="hidden" name="return_month" value={month} />
+      <form action={deleteSocialPost}>
+        <input type="hidden" name="return_month" value={month} />
         <input type="hidden" name="post_id" value={post.id} />
         <button type="submit" className="planner-delete-btn" aria-label="Supprimer ce contenu"><Trash2 size={15} /></button>
       </form>

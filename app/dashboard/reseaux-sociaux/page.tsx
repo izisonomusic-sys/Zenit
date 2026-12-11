@@ -3,7 +3,14 @@ import {redirect} from "next/navigation";
 import {ArrowUpRight,Eye,MessageCircle,PlayCircle,Users,ShieldCheck} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
-function oauthConfigured(provider:string){\n if(provider==="instagram"||provider==="facebook")return !!(process.env.META_APP_ID&&process.env.META_APP_SECRET);\n if(provider==="tiktok")return !!(process.env.TIKTOK_CLIENT_KEY&&process.env.TIKTOK_CLIENT_SECRET);\n if(provider==="youtube")return !!(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET);\n if(provider==="linkedin")return !!(process.env.LINKEDIN_CLIENT_ID&&process.env.LINKEDIN_CLIENT_SECRET);\n return false;\n}\nconst social=[
+function oauthConfigured(provider:string){
+ if(provider==="instagram"||provider==="facebook")return !!(process.env.META_APP_ID&&process.env.META_APP_SECRET);
+ if(provider==="tiktok")return !!(process.env.TIKTOK_CLIENT_KEY&&process.env.TIKTOK_CLIENT_SECRET);
+ if(provider==="youtube")return !!(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET);
+ if(provider==="linkedin")return !!(process.env.LINKEDIN_CLIENT_ID&&process.env.LINKEDIN_CLIENT_SECRET);
+ return false;
+}
+const social=[
  {id:"instagram",name:"Instagram",description:"Reels, vues, portée et interactions",logo:"https://cdn.simpleicons.org/instagram/E4405F",oauth:true},
  {id:"facebook",name:"Facebook",description:"Pages, publications, portée et engagement",logo:"https://cdn.simpleicons.org/facebook/1877F2",oauth:true},
  {id:"tiktok",name:"TikTok",description:"Vues vidéo, likes, commentaires et audience",logo:"https://cdn.simpleicons.org/tiktok/000000",oauth:true},

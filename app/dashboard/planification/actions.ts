@@ -12,7 +12,7 @@ const allowedTimezones = new Set([
 ]);
 
 function localDateTimeToIso(value: string, timezone: string) {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
   if (!match) throw new Error("Date ou heure invalide.");
   const wallClockAsUtc = Date.UTC(
     Number(match[1]), Number(match[2]) - 1, Number(match[3]),
@@ -53,7 +53,10 @@ export async function saveSocialPost(formData: FormData) {
 
   const caption = String(formData.get("caption") || "").trim();
   const titleInput = String(formData.get("title") || "").trim();
-  const returnMonthInput = String(formData.get("return_month") || "");\n  const returnMonth = /^\\d{4}-(0[1-9]|1[0-2])$/.test(returnMonthInput) ? returnMonthInput : "";\n  const returnQuery = returnMonth ? "?month=" + returnMonth + "&" : "?";\n  const status = String(formData.get("status") || "draft") === "scheduled" ? "scheduled" : "draft";
+  const returnMonthInput = String(formData.get("return_month") || "");
+  const returnMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(returnMonthInput) ? returnMonthInput : "";
+  const returnQuery = returnMonth ? "?month=" + returnMonth + "&" : "?";
+  const status = String(formData.get("status") || "draft") === "scheduled" ? "scheduled" : "draft";
   const platforms = [...new Set(formData.getAll("platforms").map(String).filter((value) => allowedPlatforms.has(value)))];
   const timezoneInput = String(formData.get("timezone") || "Africa/Lome");
   const timezone = allowedTimezones.has(timezoneInput) ? timezoneInput : "Africa/Lome";
@@ -88,7 +91,7 @@ export async function saveSocialPost(formData: FormData) {
     }
   }
 
-  const title = (titleInput || caption.replace(/\\s+/g, " ").slice(0, 78)).slice(0, 120);
+  const title = (titleInput || caption.replace(/\s+/g, " ").slice(0, 78)).slice(0, 120);
   const { error } = await supabase.from("social_posts").insert({
     workspace_id: workspaceId,
     created_by: user.id,
@@ -119,7 +122,10 @@ export async function deleteSocialPost(formData: FormData) {
     .limit(1);
 
   const workspaceId = memberships?.[0]?.workspace_id;
-  const postId = String(formData.get("post_id") || "");\n  const returnMonthInput = String(formData.get("return_month") || "");\n  const returnMonth = /^\\d{4}-(0[1-9]|1[0-2])$/.test(returnMonthInput) ? returnMonthInput : "";\n  const returnQuery = returnMonth ? "?month=" + returnMonth + "&" : "?";
+  const postId = String(formData.get("post_id") || "");
+  const returnMonthInput = String(formData.get("return_month") || "");
+  const returnMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(returnMonthInput) ? returnMonthInput : "";
+  const returnQuery = returnMonth ? "?month=" + returnMonth + "&" : "?";
   if (!workspaceId || !postId) redirect("/dashboard/planification" + returnQuery + "error=delete");
 
   const { error } = await supabase

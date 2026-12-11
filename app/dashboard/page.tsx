@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   if (!memberships?.length) {
     const full = String(user.user_metadata?.full_name || "").trim();
     const base = (full || String(user.email || "Mon espace").split("@")[0]).slice(0, 60);
-    const slug = base.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    const slug = base.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 42)
       + "-" + crypto.randomUUID().slice(0, 6);
     const { error } = await supabase.from("workspaces").insert({
