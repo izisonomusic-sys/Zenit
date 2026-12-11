@@ -134,6 +134,13 @@ export async function GET(request: Request) {
       return returnToDashboard(request, "chariow_oauth_error=save");
     }
 
+    // Chariow is synchronized through its own MCP reader, not the generic OAuth cron.
+    await supabase.from("integration_connections")
+      .update({ next_sync_at: null })
+      .eq("workspace_id", pending.workspace_id)
+      .eq("provider", "chariow")
+      .eq("external_account_id", "chariow-mcp");
+
     return returnToDashboard(request, "oauth=success&provider=chariow");
   } catch (error) {
     console.error("[ZENIT Chariow MCP OAuth callback]", error);
