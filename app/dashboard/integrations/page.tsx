@@ -11,6 +11,11 @@ export default async function IntegrationsPage({searchParams}:{searchParams:Prom
   supabase.from("integration_connections").select("id,provider,display_name,status,sync_status,last_synced_at,last_sync_error,created_at").eq("workspace_id",workspaceId).order("created_at",{ascending:false}),
   supabase.from("tracked_projects").select("id,name").eq("workspace_id",workspaceId).eq("is_active",true),searchParams]);
  const connected=(connections||[]).filter(s=>s.status==="connected").map(s=>String(s.provider));
+ const configuredProviders:string[]=[];
+ if(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET)configuredProviders.push("ga4","youtube","google_ads");
+ if(process.env.META_APP_ID&&process.env.META_APP_SECRET)configuredProviders.push("instagram","facebook","meta_ads");
+ if(process.env.TIKTOK_CLIENT_KEY&&process.env.TIKTOK_CLIENT_SECRET)configuredProviders.push("tiktok");
+ if(process.env.LINKEDIN_CLIENT_ID&&process.env.LINKEDIN_CLIENT_SECRET)configuredProviders.push("linkedin");
  const visibleConnections=params.provider?(connections||[]).filter(s=>s.provider===params.provider):(connections||[]);
  const label=(s:string)=>s==="success"?"Synchronisation réussie":s==="running"?"Synchronisation en cours":s==="error"?"Erreur à corriger":s==="needs_setup"?"Configuration requise":"En attente de synchronisation";
  return <main className="dashboard-main module-main"><Link href="/dashboard" className="module-back">← Tableau de bord</Link>
@@ -22,7 +27,7 @@ export default async function IntegrationsPage({searchParams}:{searchParams:Prom
  {visibleConnections.map(c=><article className="integration-sync-row" key={c.id}><div><b>{c.display_name}</b><small>{String(c.provider).replaceAll("_"," ").toUpperCase()} · {c.last_synced_at?"Dernière synchronisation : "+new Date(c.last_synced_at).toLocaleString("fr-FR"):"Aucune synchronisation réussie"}</small>{c.last_sync_error&&<small className="integration-sync-error">{c.last_sync_error}</small>}</div><span className={"integration-sync-status "+(c.sync_status==="success"?"ok":c.sync_status==="error"?"error":"pending")}>{c.sync_status==="success"?<CheckCircle2 size={13}/>:c.sync_status==="error"?<AlertTriangle size={13}/>:<Clock3 size={13}/>} {label(c.sync_status||"pending")}</span></article>)}
  {!projects?.length&&<p className="integration-sync-warning"><AlertTriangle size={15}/> Ajoutez d’abord un projet dans « Mes SaaS ». La synchronisation ne peut pas enregistrer de statistiques sans projet de destination.</p>}
  {projects&&projects.length>1&&<p className="integration-sync-warning"><AlertTriangle size={15}/> Plusieurs projets sont actifs. Les connexions doivent être associées à un projet précis pour éviter de mélanger les données.</p>}</section>}
- <IntegrationCatalogue connectedProviders={connected} initialProvider={params.provider||""}/>
+ <IntegrationCatalogue connectedProviders={connected} configuredProviders={configuredProviders} initialProvider={params.provider||""}/>
  <section className="integration-note"><CircleHelp size={19}/><div><b>Identifiants développeur à configurer dans Render</b><p>Google : <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>. Google Ads nécessite aussi <code>GOOGLE_ADS_DEVELOPER_TOKEN</code>. Meta : <code>META_APP_ID</code>, <code>META_APP_SECRET</code>. TikTok : <code>TIKTOK_CLIENT_KEY</code>, <code>TIKTOK_CLIENT_SECRET</code>. LinkedIn : <code>LINKEDIN_CLIENT_ID</code>, <code>LINKEDIN_CLIENT_SECRET</code>.</p><p>URL de redirection : <code>https://zenit-unv7.onrender.com/api/integrations/oauth/callback</code>.</p></div></section>
  <section className="integration-note"><CircleHelp size={19}/><div><b>Couverture des connecteurs</b><p>La collecte automatique est préparée pour GA4, YouTube, Meta Ads, Facebook Pages, Instagram professionnel, TikTok et Google Ads (Developer Token requis). LinkedIn dispose pour le moment de l’autorisation de profil uniquement : les statistiques de page exigent des permissions partenaires supplémentaires.</p><p>Meta/TikTok peuvent exiger une validation de l’application et des permissions. Des comptes professionnels éligibles sont nécessaires.</p></div></section>
  </main>;
