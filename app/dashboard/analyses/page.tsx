@@ -41,10 +41,6 @@ export default async function AnalyticsPage(){
  const metricTotals=new Map<string,number>();
  for(const row of metrics){const key=String(row.metric_key);metricTotals.set(key,(metricTotals.get(key)||0)+Number(row.metric_value||0));}
  const highlighted=[...metricTotals.entries()].filter(([key])=>metricLabels[key]).sort((a,b)=>a[0].localeCompare(b[0]));
- const providerMetricGroups=new Map<string,{key:string;value:number}[]>();
- for(const [key,value] of metricTotals.entries()){
-  const provider=key.split("_")[0];const group=providerMetricGroups.get(provider)||[];group.push({key,value});providerMetricGroups.set(provider,group);
- }
  const platformSales=new Map<string,number>();
  for(const sale of sales){const provider=connections.find(x=>x.id===sale.connection_id)?.provider||"commerce";platformSales.set(provider,(platformSales.get(provider)||0)+1);}
  return <main className="dashboard-main module-main">
