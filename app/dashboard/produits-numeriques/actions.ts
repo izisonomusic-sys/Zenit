@@ -40,6 +40,7 @@ type ChariowOAuthCredential = {
  client_id:string;
  client_secret?:string|null;
  token_endpoint:string;
+ token_endpoint_auth_method?:string;
  authorization_server?:string;
  resource:string;
  redirect_uri:string;
@@ -70,10 +71,16 @@ async function getChariowMcpCredential(supabase:any,workspaceId:string,connectio
    client_id:credential.client_id,
    resource:credential.resource
   });
-  if(credential.client_secret)body.set("client_secret",credential.client_secret);
+  const headers:Record<string,string>={"content-type":"application/x-www-form-urlencoded",accept:"application/json"};
+  const authMethod=credential.token_endpoint_auth_method||"none";
+  if(authMethod==="client_secret_post"&&credential.client_secret)body.set("client_secret",credential.client_secret);
+  else if(authMethod==="client_secret_basic"&&credential.client_secret){
+   headers.authorization="Basic "+Buffer.from(credential.client_id+":"+credential.client_secret).toString("base64");
+  }else if(authMethod!=="none"){
+   throw new Error("CHARIOW_REAUTHORIZE");
+  }
   const response=await fetch(credential.token_endpoint,{
-   method:"POST",headers:{"content-type":"application/x-www-form-urlencoded",accept:"application/json"},
-   body,cache:"no-store",redirect:"error"
+   method:"POST",headers,body,cache:"no-store",redirect:"error"
   });
   const refreshed=await response.json().catch(()=>null);
   if(!response.ok||!refreshed?.access_token){
