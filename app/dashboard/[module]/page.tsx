@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  ArrowLeft, BarChart3, FileBarChart, Inbox, Link2, Megaphone,
-  Package, Settings2, Store, Sparkles, Users
+  ArrowLeft, BarChart3, FileText, Inbox, Link2, Megaphone,
+  Package, Settings2, Store
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,7 +43,7 @@ const modules: Record<string, {
   rapports: {
     title: "Rapports", eyebrow: "RÉSULTATS ET PARTAGE",
     description: "Préparez des bilans lisibles pour votre activité, vos clients ou les marques avec lesquelles vous travaillez.",
-    icon: FileBarChart, items: ["Bilan de performance", "Rapport périodique", "Export et partage"]
+    icon: FileText, items: ["Bilan de performance", "Rapport périodique", "Export et partage"]
   },
   liens: {
     title: "Liens intelligents", eyebrow: "VOTRE PAGE DE LIENS",

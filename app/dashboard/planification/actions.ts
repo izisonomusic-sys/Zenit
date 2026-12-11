@@ -53,7 +53,7 @@ export async function saveSocialPost(formData: FormData) {
 
   const caption = String(formData.get("caption") || "").trim();
   const titleInput = String(formData.get("title") || "").trim();
-  const status = String(formData.get("status") || "draft") === "scheduled" ? "scheduled" : "draft";
+  const returnMonthInput = String(formData.get("return_month") || "");\n  const returnMonth = /^\\d{4}-(0[1-9]|1[0-2])$/.test(returnMonthInput) ? returnMonthInput : "";\n  const returnQuery = returnMonth ? "?month=" + returnMonth + "&" : "?";\n  const status = String(formData.get("status") || "draft") === "scheduled" ? "scheduled" : "draft";
   const platforms = [...new Set(formData.getAll("platforms").map(String).filter((value) => allowedPlatforms.has(value)))];
   const timezoneInput = String(formData.get("timezone") || "Africa/Lome");
   const timezone = allowedTimezones.has(timezoneInput) ? timezoneInput : "Africa/Lome";
@@ -61,19 +61,19 @@ export async function saveSocialPost(formData: FormData) {
   const mediaUrl = String(formData.get("media_url") || "").trim();
 
   if (caption.length < 1 || caption.length > 5000 || platforms.length === 0) {
-    redirect("/dashboard/planification?error=required");
+    redirect("/dashboard/planification" + returnQuery + "error=required");
   }
 
   let scheduledAt: string | null = null;
   if (status === "scheduled") {
-    if (!dateTime) redirect("/dashboard/planification?error=date");
+    if (!dateTime) redirect("/dashboard/planification" + returnQuery + "error=date");
     try {
       scheduledAt = localDateTimeToIso(dateTime, timezone);
     } catch {
       redirect("/dashboard/planification?error=date");
     }
     if (!scheduledAt || new Date(scheduledAt).getTime() <= Date.now()) {
-      redirect("/dashboard/planification?error=past");
+      redirect("/dashboard/planification" + returnQuery + "error=past");
     }
   }
 
@@ -84,7 +84,7 @@ export async function saveSocialPost(formData: FormData) {
       if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("URL invalide");
       mediaUrls = [parsed.toString()];
     } catch {
-      redirect("/dashboard/planification?error=media");
+      redirect("/dashboard/planification" + returnQuery + "error=media");
     }
   }
 
@@ -101,10 +101,10 @@ export async function saveSocialPost(formData: FormData) {
     timezone
   });
 
-  if (error) redirect("/dashboard/planification?error=save");
+  if (error) redirect("/dashboard/planification" + returnQuery + "error=save");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/planification");
-  redirect("/dashboard/planification?created=1");
+  redirect("/dashboard/planification" + returnQuery + "created=1");
 }
 
 export async function deleteSocialPost(formData: FormData) {
@@ -119,8 +119,8 @@ export async function deleteSocialPost(formData: FormData) {
     .limit(1);
 
   const workspaceId = memberships?.[0]?.workspace_id;
-  const postId = String(formData.get("post_id") || "");
-  if (!workspaceId || !postId) redirect("/dashboard/planification?error=delete");
+  const postId = String(formData.get("post_id") || "");\n  const returnMonthInput = String(formData.get("return_month") || "");\n  const returnMonth = /^\\d{4}-(0[1-9]|1[0-2])$/.test(returnMonthInput) ? returnMonthInput : "";\n  const returnQuery = returnMonth ? "?month=" + returnMonth + "&" : "?";
+  if (!workspaceId || !postId) redirect("/dashboard/planification" + returnQuery + "error=delete");
 
   const { error } = await supabase
     .from("social_posts")
@@ -131,5 +131,5 @@ export async function deleteSocialPost(formData: FormData) {
   if (error) redirect("/dashboard/planification?error=delete");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/planification");
-  redirect("/dashboard/planification?deleted=1");
+  redirect("/dashboard/planification" + returnQuery + "deleted=1");
 }

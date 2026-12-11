@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   Activity, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined,
-  FileBarChart, Inbox, Link2, Megaphone, MessageCircle, ShieldCheck,
+  FileText, Inbox, Link2, Megaphone, MessageCircle, ShieldCheck,
   Sparkles, Users, Workflow
 } from "lucide-react";
 
@@ -62,7 +62,7 @@ export default function Home() {
                 <div><small>MAR.</small><i className="preview-post teal"><MessageCircle size={11} /> Répondre aux clients</i></div>
                 <div><small>MER.</small><i className="preview-post violet"><CalendarDays size={11} /> Préparer une vidéo</i></div>
                 <div><small>JEU.</small><i className="preview-post blue"><InstagramMark /> Annonce produit</i></div>
-                <div><small>VEN.</small><i className="preview-post teal"><FileBarChart size={11} /> Bilan de la semaine</i></div>
+                <div><small>VEN.</small><i className="preview-post teal"><FileText size={11} /> Bilan de la semaine</i></div>
               </div>
             </div>
             <div className="preview-foot"><span><i /> Aperçu illustratif</span><span>CONNECTER · PLANIFIER · COMPRENDRE</span></div>

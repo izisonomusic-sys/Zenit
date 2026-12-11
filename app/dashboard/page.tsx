@@ -61,8 +61,8 @@ export default async function DashboardPage() {
 
   const connections = connectionsResult.data || [];
   const posts = postsResult.data || [];
-  const connected = connections.filter((item) => item.status === "connected");
-  const scheduled = posts.filter((item) => item.status === "scheduled");
+  const connected = connections.filter((item) => item.status === "connected" && ["instagram", "facebook", "tiktok", "youtube", "linkedin", "x"].includes(String(item.provider)));
+  const scheduled = posts.filter((item) => item.status === "scheduled" && item.scheduled_at && new Date(item.scheduled_at).getTime() >= Date.now());
   const drafts = posts.filter((item) => item.status === "draft");
   const published = posts.filter((item) => item.status === "published");
   const upcoming = scheduled.slice().sort((a, b) =>

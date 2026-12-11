@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, FileText,
+  ArrowLeft, ArrowRight, CalendarDays, Clock, FileText,
   Filter, Instagram, Facebook, Youtube, Linkedin, Send, Plus,
-  X, Trash2, Image as ImageIcon, List, CalendarRange
+  X, Trash2, Image as ImageIcon, List
 } from "lucide-react";
 import { deleteSocialPost, saveSocialPost } from "./actions";
 
@@ -162,7 +162,7 @@ export default function PlannerClient({ month, posts }: { month: string; posts: 
           <button type="button" className="planner-filter-btn" onClick={() => setShowFilters(!showFilters)}>
             <Filter size={15} /> Filtres
           </button>
-          <span className="planner-timezone"><Clock3 size={13} /> Africa de l’Ouest</span>
+          <span className="planner-timezone"><Clock size={13} /> Africa de l’Ouest</span>
         </div>
       </div>
 
@@ -239,17 +239,17 @@ export default function PlannerClient({ month, posts }: { month: string; posts: 
         <div className="planner-list-panel">
           <div className="planner-calendar-head">
             <div><h2>Vos contenus</h2><span>{listPosts.length} élément(s) affiché(s)</span></div>
-            <CalendarRange size={22} />
+            <CalendarDays size={22} />
           </div>
           {listPosts.length === 0 ? (
             <div className="planner-empty"><CalendarDays size={28} /><b>Aucun contenu pour le moment</b><span>Créez votre premier brouillon ou ajoutez une publication au calendrier.</span></div>
-          ) : listPosts.map((post) => <PostRow key={post.id} post={post} />)}
+          ) : listPosts.map((post) => <PostRow key={post.id} post={post} month={month} />)}
         </div>
       )}
 
       <div className="planner-drafts">
         <div><b><FileText size={16} /> Brouillons à terminer</b><span>{draftPosts.length}</span></div>
-        {draftPosts.length === 0 ? <p>Vos brouillons apparaîtront ici. Enregistrez une idée pour la retrouver plus tard.</p> : draftPosts.slice(0, 4).map((post) => <PostRow key={post.id} post={post} />)}
+        {draftPosts.length === 0 ? <p>Vos brouillons apparaîtront ici. Enregistrez une idée pour la retrouver plus tard.</p> : draftPosts.slice(0, 4).map((post) => <PostRow key={post.id} post={post} month={month} />)}
       </div>
 
       {composerOpen && (
@@ -259,7 +259,7 @@ export default function PlannerClient({ month, posts }: { month: string; posts: 
               <div><span className="eyebrow">STUDIO SOCIAL / NOUVEAU CONTENU</span><h2 id="planner-composer-title">Créer une publication</h2><p>Préparez votre message et choisissez où et quand le partager.</p></div>
               <button type="button" className="planner-modal-close" onClick={() => setComposerOpen(false)} aria-label="Fermer"><X size={19} /></button>
             </header>
-            <form action={saveSocialPost} className="planner-form">
+            <form action={saveSocialPost} className="planner-form">\n              <input type="hidden" name="return_month" value={month} />
               <label className="planner-field-label">Titre interne <span>Facultatif</span>
                 <input name="title" maxLength={120} placeholder="Ex. Lancement de la nouvelle collection" />
               </label>
@@ -309,7 +309,7 @@ export default function PlannerClient({ month, posts }: { month: string; posts: 
   );
 }
 
-function PostRow({ post }: { post: PlannerPost }) {
+function PostRow({ post, month }: { post: PlannerPost; month: string }) {
   return (
     <article className="planner-list-row">
       <div className="planner-list-time">
@@ -322,7 +322,7 @@ function PostRow({ post }: { post: PlannerPost }) {
         <div className="planner-network-labels">{post.platforms.map((id) => <span key={id}>{networks.find((network) => network.id === id)?.label || id}</span>)}</div>
       </div>
       <span className={"planner-status " + post.status}>{statusLabel(post.status)}</span>
-      <form action={deleteSocialPost}>
+      <form action={deleteSocialPost}>\n        <input type="hidden" name="return_month" value={month} />
         <input type="hidden" name="post_id" value={post.id} />
         <button type="submit" className="planner-delete-btn" aria-label="Supprimer ce contenu"><Trash2 size={15} /></button>
       </form>

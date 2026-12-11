@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  BarChart3, CalendarDays, ChartNoAxesCombined, Code2, FileBarChart,
+  BarChart3, CalendarDays, ChartNoAxesCombined, Code2, FileText,
   Inbox, LayoutDashboard, Link2, LogOut, Megaphone, Package, PlugZap,
   Settings2, ShieldCheck, Store, UserRound, Users
 } from "lucide-react";
@@ -14,7 +14,7 @@ const primaryNav = [
   { href: "/dashboard/planification", label: "Planification", icon: CalendarDays },
   { href: "/dashboard/analyses", label: "Analyses", icon: ChartNoAxesCombined },
   { href: "/dashboard/inbox", label: "Boîte de réception", icon: Inbox },
-  { href: "/dashboard/rapports", label: "Rapports", icon: FileBarChart },
+  { href: "/dashboard/rapports", label: "Rapports", icon: FileText },
   { href: "/dashboard/liens", label: "Liens intelligents", icon: Link2 },
   { href: "/dashboard/publicites", label: "Publicités", icon: Megaphone }
 ];
