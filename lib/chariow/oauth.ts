@@ -16,6 +16,7 @@ type AuthorizationServerMetadata = {
   registration_endpoint?: string;
   scopes_supported?: string[];
   authorization_response_iss_parameter_supported?: boolean;
+  client_id_metadata_document_supported?: boolean;
 };
 
 function sha256(value: string) {
@@ -156,23 +157,32 @@ export async function beginChariowMcpAuthorization(siteUrl: string) {
   if (!issuer) throw new Error("Chariow n'a pas annoncé de serveur d'autorisation.");
   const authMetadata = await discoverAuthorizationServer(issuer);
 
-  if (!authMetadata.registration_endpoint) throw new Error("Chariow OAuth does not expose dynamic client registration.");
-  const registration = await fetchJson(authMetadata.registration_endpoint, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({
-      client_name: "Zenit",
-      application_type: "web",
-      client_uri: siteUrl,
-      redirect_uris: [redirectUri],
-      grant_types: ["authorization_code", "refresh_token"],
-      response_types: ["code"],
-      token_endpoint_auth_method: "none"
-    })
-  });
+  let clientId = "";
+  let clientSecret: string | null = null;
+  let tokenEndpointAuthMethod = "none";
 
-  const clientId = String(registration.client_id || "");
-  if (!clientId) throw new Error("Chariow n'a pas retourné de client_id après l'enregistrement dynamique.");
+  if (authMetadata.client_id_metadata_document_supported === true) {
+    clientId = new URL("/.well-known/oauth-client.json", siteUrl).toString();
+  } else {
+    if (!authMetadata.registration_endpoint) throw new Error("Chariow OAuth ne propose ni Client ID Metadata Documents ni enregistrement dynamique.");
+    const registration = await fetchJson(authMetadata.registration_endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        client_name: "Zenit",
+        application_type: "web",
+        client_uri: siteUrl,
+        redirect_uris: [redirectUri],
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: "none"
+      })
+    });
+    clientId = String(registration.client_id || "");
+    clientSecret = registration.client_secret ? String(registration.client_secret) : null;
+    tokenEndpointAuthMethod = String(registration.token_endpoint_auth_method || "none");
+    if (!clientId) throw new Error("Chariow n'a pas retourné de client_id après l'enregistrement dynamique.");
+  }
 
   const resource = String(resourceMetadata.resource || CHARIOW_MCP_ENDPOINT);
   const codeChallengeValue = codeChallenge(verifier);
@@ -187,8 +197,8 @@ export async function beginChariowMcpAuthorization(siteUrl: string) {
 
   const metadata = {
     client_id: clientId,
-    client_secret: registration.client_secret ? String(registration.client_secret) : null,
-    token_endpoint_auth_method: String(registration.token_endpoint_auth_method || "none"),
+    client_secret: clientSecret,
+    token_endpoint_auth_method: tokenEndpointAuthMethod,
     authorization_server: String(authMetadata.issuer || issuer),
     authorization_endpoint: authMetadata.authorization_endpoint,
     token_endpoint: authMetadata.token_endpoint,
