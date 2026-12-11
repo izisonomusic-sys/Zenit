@@ -36,8 +36,47 @@ export async function syncChariow(formData:FormData){
  const{data:memberships}=await supabase.from("workspace_members").select("workspace_id,role").eq("user_id",user.id).limit(1);const membership=memberships?.[0];if(!membership)redirect("/dashboard");
  if(!["owner","admin"].includes(membership.role))redirect("/dashboard/boutiques?sync_error=permission");
  const{data:apiKey,error:keyError}=await supabase.rpc("zenit_get_chariow_secret",{p_connection_id:connectionId});if(keyError||!apiKey)redirect("/dashboard/boutiques?sync_error=secret");
- let cursor:string|null=null;let imported=0;let pages=0;
+ let cursor:string|null=null;let imported=0;let productImported=0;let pages=0;
  try{
+  // Importer d'abord le catalogue Chariow (produits digitaux).
+  let productCursor:string|null=null;let productPages=0;
+  do{
+   const productUrl=new URL("https://api.chariow.com/v1/products");
+   productUrl.searchParams.set("per_page","100");
+   if(productCursor)productUrl.searchParams.set("cursor",productCursor);
+   const productResponse=await fetch(productUrl.toString(),{headers:{Authorization:"Bearer "+apiKey,Accept:"application/json"},cache:"no-store"});
+   if(!productResponse.ok)throw new Error("Chariow products API error");
+   const productResult:any=await productResponse.json();
+   const productData=productResult?.data;
+   const products:any[]=Array.isArray(productData)?productData:Array.isArray(productData?.data)?productData.data:[];
+   if(!products.length)break;
+   const productRows=products.filter(product=>product?.id).map(product=>{
+    const rawPrice=product.price?.amount??product.price?.value??product.price??product.pricing?.amount??null;
+    const rawImage=product.thumbnail?.url??product.image?.url??product.cover?.url??product.image_url??product.images?.[0]?.url??null;
+    return {
+     workspace_id:membership.workspace_id,connection_id:connectionId,external_product_id:String(product.id),
+     name:String(product.name??product.title??"Produit numérique"),
+     product_type:String(product.type??product.product_type??product.kind??"digital"),
+     product_status:String(product.status??(product.is_published===true?"published":product.is_published===false?"draft":"unknown")),
+     price:rawPrice===null?null:Number(rawPrice),
+     currency:String(product.price?.currency??product.currency??product.pricing?.currency??"XOF"),
+     public_url:product.url??product.public_url??product.checkout_url??null,
+     image_url:typeof rawImage==="string"?rawImage:null,
+     inventory_quantity:null,
+     payload:{description:product.description??null,slug:product.slug??null,created_at:product.created_at??null,updated_at:product.updated_at??null}
+    };
+   });
+   if(productRows.length){
+    const{error}=await supabase.from("commerce_products").upsert(productRows,{onConflict:"connection_id,external_product_id"});
+    if(error)throw new Error("Products save failed");
+    productImported+=productRows.length;
+   }
+   productPages+=1;
+   const productPagination=productResult?.pagination??productData?.pagination;
+   productCursor=productPagination?.next_cursor??null;
+  }while(productCursor&&productPages<20);
+
+  // Importer les ventes et conserver les mêmes identifiants externes pour les mises à jour.
   do{
    const url=new URL("https://api.chariow.com/v1/sales");url.searchParams.set("per_page","100");if(cursor)url.searchParams.set("cursor",cursor);
    const response=await fetch(url.toString(),{headers:{Authorization:"Bearer "+apiKey,Accept:"application/json"},cache:"no-store"});if(!response.ok)throw new Error("Chariow API error");
@@ -54,9 +93,12 @@ export async function syncChariow(formData:FormData){
    if(rows.length){const{error}=await supabase.from("commerce_sales").upsert(rows,{onConflict:"connection_id,external_sale_id"});if(error)throw new Error("Sales save failed");imported+=rows.length;}
    pages+=1;const pagination=result?.pagination??data?.pagination;cursor=pagination?.next_cursor??null;
   }while(cursor&&pages<20);
- }catch{redirect("/dashboard/boutiques?sync_error=failed");}
+ }catch(error){
+  console.error("[ZENIT Chariow sync]",error);
+  redirect("/dashboard/boutiques?sync_error=failed");
+ }
  const syncedAt=new Date().toISOString();
  await supabase.from("integration_connections").update({last_synced_at:syncedAt}).eq("id",connectionId);
  await supabase.from("data_sources").update({last_synced_at:syncedAt,status:"connected"}).eq("workspace_id",membership.workspace_id).contains("config",{connection_id:connectionId});
- redirect("/dashboard/boutiques?synced="+imported);
+ redirect("/dashboard/boutiques?synced="+imported+"&products="+productImported);
 }
