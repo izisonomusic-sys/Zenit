@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 const number = (value: number) => new Intl.NumberFormat("fr-FR").format(value);
+const chariowOAuthErrors: Record<string, string> = { permission: "Seuls les administrateurs de l’espace peuvent connecter une boutique.", setup: "La connexion Chariow n’a pas pu être préparée. Réessayez ou contactez le support.", denied: "Vous avez refusé ou annulé l’autorisation Chariow.", state: "La demande de connexion a expiré ou n’est plus valide. Relancez la connexion.", configuration: "La configuration OAuth Chariow est incomplète. Contactez le support Zenit.", issuer: "La réponse de connexion ne provient pas du serveur Chariow attendu.", exchange: "Chariow n’a pas pu terminer l’échange sécurisé du jeton. Réessayez.", save: "L’autorisation Chariow a été reçue, mais Zenit n’a pas pu l’enregistrer. Contactez le support." };
 const platformNames: Record<string, string> = {
   instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok",
   youtube: "YouTube", linkedin: "LinkedIn", x: "X",
@@ -17,7 +18,7 @@ const platformNames: Record<string, string> = {
   chariow: "Chariow", maketou: "Maketou"
 };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ oauth?: string; provider?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ oauth?: string; provider?: string; chariow_oauth_error?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -107,6 +108,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
       </header>
 
+      {params.chariow_oauth_error && <div className="overview-oauth-error"><b>Connexion Chariow non terminée</b><span>{chariowOAuthErrors[params.chariow_oauth_error] || "Une erreur est survenue pendant la connexion à Chariow."}</span><Link href="/api/integrations/chariow/start">Réessayer <ArrowRight size={13}/></Link></div>}
       {params.oauth === "success" && <div className="overview-oauth-success"><span>✓</span><div><b>{platformNames[params.provider || ""] || "Votre compte"} est connecté à Zenit.</b><small>Autorisation enregistrée. Les indicateurs apparaîtront au fur et à mesure que la première synchronisation sera effectuée.</small></div><Link href="/dashboard/integrations">Voir la connexion <ArrowRight size={13}/></Link></div>}
 
       <section className="overview-hero">
