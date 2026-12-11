@@ -51,13 +51,13 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
    <article className="digital-platform-card">
     <div className="digital-platform-head"><span className="digital-platform-logo chariow">C</span><span className={chariow?"workspace-ready":"integration-pending"}>{chariow?"Connectée":"À connecter"}</span></div>
     <h3>Chariow</h3><p>Importez le catalogue de produits numériques, les ventes et les montants encaissés depuis votre boutique.</p>
-    {chariow?<><small><CheckCircle2 size={14}/> {catalog.length} produit(s) · {sales.length} vente(s) importée(s)</small><Link className="button small" href="/dashboard/boutiques#chariow-details">Voir les ventes et synchroniser <ArrowUpRight size={14}/></Link></>:<small>Connexion par clé API Chariow. La clé est envoyée uniquement au serveur puis conservée dans Supabase Vault.</small>}
+    {chariow?<><small><CheckCircle2 size={14}/> {catalog.length} produit(s) · {sales.length} vente(s) importée(s)</small><Link className="button small" href="/dashboard/boutiques#chariow-details">Voir les ventes et synchroniser <ArrowUpRight size={14}/></Link></>:<><small>Mode API manuel : une clé propre à cette boutique est requise actuellement.</small>{isAdmin&&<Link className="integration-add" href="#chariow-connect">Configurer l’API <ArrowUpRight size={14}/></Link>}</>}
    </article>
    <article className="digital-platform-card">
     <div className="digital-platform-head"><span className="digital-platform-logo maketou">M</span><span className={maketou?"workspace-ready":"integration-pending"}>{maketou?"Connectée":"À connecter"}</span></div>
     <h3>Maketou</h3><p>Connectez votre boutique, référencez vos produits avec leur identifiant public, créez des liens de paiement et vérifiez les statuts des paniers.</p>
     <small>{maketou?maketouCatalog.length+" produit(s) référencé(s) · "+maketouSales.length+" panier(s) suivi(s)":"Connexion par clé API Maketou, validée auprès de leur API et conservée dans Supabase Vault."}</small>
-    {maketou?<Link className="button small" href="#maketou-details">Ouvrir le suivi Maketou <ArrowUpRight size={14}/></Link>:<Link className="integration-add" href="#maketou-connect">Connecter Maketou <ArrowUpRight size={14}/></Link>}
+    {maketou?<Link className="button small" href="#maketou-details">Ouvrir le suivi Maketou <ArrowUpRight size={14}/></Link>:<Link className="integration-add" href="#maketou-connect">Configurer l’API <ArrowUpRight size={14}/></Link>}
     <a className="digital-platform-link" href="https://docs-api.maketou.com/" target="_blank" rel="noreferrer">Documentation API <ArrowUpRight size={14}/></a>
    </article>
   </section>
