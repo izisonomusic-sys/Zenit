@@ -126,6 +126,12 @@ async function discoverAuthorizationServer(issuer: string): Promise<Authorizatio
     try {
       const metadata = await fetchJson(candidate) as AuthorizationServerMetadata;
       if (metadata.authorization_endpoint && metadata.token_endpoint) {
+        if (!isTrustedChariowUrl(metadata.authorization_endpoint) || !isTrustedChariowUrl(metadata.token_endpoint)) {
+          throw new Error("Chariow OAuth metadata contains an untrusted endpoint.");
+        }
+        if (metadata.registration_endpoint && !isTrustedChariowUrl(metadata.registration_endpoint)) {
+          throw new Error("Chariow OAuth registration endpoint is not trusted.");
+        }
         return {
           ...metadata,
           issuer: metadata.issuer || issuer,
@@ -185,6 +191,8 @@ export async function beginChariowMcpAuthorization(siteUrl: string) {
   }
 
   const resource = String(resourceMetadata.resource || CHARIOW_MCP_ENDPOINT);
+  if (!isTrustedChariowUrl(resource)) throw new Error("Chariow OAuth resource is not trusted.");
+  if (!isTrustedChariowUrl(authMetadata.authorization_endpoint || "")) throw new Error("Chariow authorization endpoint is not trusted.");
   const codeChallengeValue = codeChallenge(verifier);
   const authorizationUrl = new URL(authMetadata.authorization_endpoint!);
   authorizationUrl.searchParams.set("client_id", clientId);
