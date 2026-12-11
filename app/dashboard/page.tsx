@@ -17,7 +17,8 @@ const platformNames: Record<string, string> = {
   chariow: "Chariow", maketou: "Maketou"
 };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ oauth?: string; provider?: string }> }) {
+  const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -105,6 +106,8 @@ export default async function DashboardPage() {
           <Link href="/dashboard/integrations" className="button"><PlugZap size={16} /> Connecter un outil</Link>
         </div>
       </header>
+
+      {params.oauth === "success" && <div className="overview-oauth-success"><span>✓</span><div><b>{platformNames[params.provider || ""] || "Votre compte"} est connecté à Zenit.</b><small>Autorisation enregistrée. Les indicateurs apparaîtront au fur et à mesure que la première synchronisation sera effectuée.</small></div><Link href="/dashboard/integrations">Voir la connexion <ArrowRight size={13}/></Link></div>}
 
       <section className="overview-hero">
         <div className="overview-hero-copy">
