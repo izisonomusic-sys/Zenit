@@ -29,7 +29,7 @@ export default async function BoutiquesPage({searchParams}:{searchParams:Promise
  const chariow=connections.find(c=>c.provider==="chariow"&&c.status==="connected");
  const shopify=connections.find(c=>c.provider==="shopify"&&c.status==="connected");
  const maketou=connections.find(c=>c.provider==="maketou"&&c.status==="connected");
- let summaries:Summary[]=[];let chariowSales:any[]=[];let shopifySales:any[]=[];let chariowProducts:any[]=[];let shopifyProducts:any[]=[];
+ let summaries:Summary[]=[];let chariowSales:any[]=[];let shopifySales:any[]=[];let maketouSales:any[]=[];let chariowProducts:any[]=[];let shopifyProducts:any[]=[];let maketouProducts:any[]=[];
  if(chariow){
   const [summaryResult,salesResult,productsResult]=await Promise.all([
    supabase.rpc("zenit_chariow_sales_summary",{p_connection_id:chariow.id}),
@@ -44,6 +44,13 @@ export default async function BoutiquesPage({searchParams}:{searchParams:Promise
    supabase.from("commerce_products").select("id,name,product_type,product_status,price,currency,image_url,public_url").eq("workspace_id",workspaceId).eq("connection_id",shopify.id).order("name").limit(100)
   ]);
   shopifySales=salesResult.data||[];shopifyProducts=productsResult.data||[];
+ }
+ if(maketou){
+  const [salesResult,productsResult]=await Promise.all([
+   supabase.from("commerce_sales").select("id,external_sale_id,sale_status,payment_status,amount,currency,product_name,external_created_at,product_id").eq("workspace_id",workspaceId).eq("connection_id",maketou.id).order("external_created_at",{ascending:false}).limit(12),
+   supabase.from("commerce_products").select("id,external_product_id,name,product_type,product_status,price,currency,public_url").eq("workspace_id",workspaceId).eq("connection_id",maketou.id).order("name").limit(100)
+  ]);
+  maketouSales=salesResult.data||[];maketouProducts=productsResult.data||[];
  }
  const total=(key:keyof Summary)=>summaries.reduce((n,row)=>n+Number(row[key]||0),0);
  const chariowRevenueByCurrency=summaries.map(row=>money(Number(row.gross_revenue||0),row.currency)).join(" · ")||"—";
@@ -105,7 +112,19 @@ export default async function BoutiquesPage({searchParams}:{searchParams:Promise
    <div className="workspace-list-head"><div><h2>Dernières ventes importées</h2><p>Transactions effectivement reçues depuis Chariow.</p></div></div>{chariowSales.length?<div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Produit</th><th>Statut</th><th>Paiement</th><th>Montant</th><th>Date</th></tr></thead><tbody>{chariowSales.map(sale=><tr key={sale.id}><td><b>{sale.product_name||"Produit numérique"}</b><small>{sale.external_sale_id}</small></td><td>{sale.sale_status}</td><td>{sale.payment_status||"—"}</td><td>{sale.amount===null?"—":money(Number(sale.amount),sale.currency||"XOF")}</td><td>{sale.external_created_at?new Date(sale.external_created_at).toLocaleDateString("fr-FR"):"—"}</td></tr>)}</tbody></table></div>:<div className="module-empty"><ShoppingBag size={24}/><b>Aucune vente importée</b><span>Les ventes apparaîtront ici après une synchronisation réussie.</span></div>}
   </section>}
 
-  {maketou&&<section id="maketou-details" className="module-form-card"><div className="eyebrow">MAKETOU / CONNEXION</div><h2>{maketou.display_name||"Maketou"}</h2><p className="module-description">Les données de panier et de paiement peuvent être vérifiées par l’API publique. L’import historique de l’ensemble des ventes et du catalogue dépend d’endpoints de lecture qui ne sont pas documentés actuellement.</p><a className="digital-platform-link" href="https://docs-api.maketou.com/" target="_blank" rel="noreferrer">Documentation API <ExternalLink size={13}/></a></section>}
+  {maketou&&<section id="maketou-details" className="module-form-card">
+   <div className="chariow-connect-head"><div><div className="eyebrow">MAKETOU / API CONNECTÉE</div><h2>{maketou.display_name||"Maketou"}</h2><p className="module-description">Les références produits et les paniers interrogés via Zenit sont regroupés ici. L’API publique ne donne pas accès à l’historique complet des ventes.</p></div><span className="store-brand maketou">M</span></div>
+   <div className="project-analytics-kpis">
+    <article><span><Package size={15}/> Produits référencés</span><b>{maketouProducts.length}</b><small>Identifiants publics enregistrés</small></article>
+    <article><span><ShoppingBag size={15}/> Paniers suivis</span><b>{maketouSales.length}</b><small>Créés ou vérifiés par Zenit</small></article>
+    <article><span><CheckCircle2 size={15}/> Paiements confirmés</span><b>{maketouSales.filter(sale=>sale.payment_status==="paid").length}</b><small>Statut completed</small></article>
+    <article><span><RefreshCw size={15}/> Dernière vérification</span><b>{maketou.last_synced_at?new Date(maketou.last_synced_at).toLocaleDateString("fr-FR"):"—"}</b><small>Contrôle manuel par API</small></article>
+   </div>
+   <div className="chariow-sync-row"><span>Pour ajouter un produit, créer un paiement ou vérifier un panier :</span><Link className="button small" href="/dashboard/produits-numeriques#maketou-details">Ouvrir Maketou dans Produits numériques <ArrowUpRight size={14}/></Link></div>
+   <div className="workspace-list-head"><div><h2>Derniers paniers vérifiés</h2><p>Le montant n’est pas fourni par l’endpoint de statut de panier ; Zenit ne l’invente pas.</p></div></div>
+   {maketouSales.length?<div className="sales-table-wrap"><table className="sales-table"><thead><tr><th>Panier</th><th>Statut</th><th>Produit</th><th>Montant</th><th>Date</th></tr></thead><tbody>{maketouSales.map(sale=><tr key={sale.id}><td><b>{sale.external_sale_id.slice(0,18)}…</b></td><td>{sale.sale_status}</td><td>{sale.product_name||"—"}</td><td>{sale.amount===null?"Non transmis":money(Number(sale.amount),sale.currency||"XOF")}</td><td>{sale.external_created_at?new Date(sale.external_created_at).toLocaleDateString("fr-FR"):"—"}</td></tr>)}</tbody></table></div>:<div className="module-empty"><ShoppingBag size={24}/><b>Aucun panier vérifié pour le moment</b><span>Créez un lien de paiement Maketou depuis le module Produits numériques ou vérifiez un identifiant de panier existant.</span></div>}
+   <a className="digital-platform-link" href="https://docs-api.maketou.com/" target="_blank" rel="noreferrer">Documentation officielle Maketou <ExternalLink size={13}/></a>
+  </section>}
 
   <section className="module-form-card"><div className="eyebrow">AJOUT MANUEL</div><h2>Enregistrer une boutique à suivre</h2><p className="module-description">Vous pouvez enregistrer une boutique pour centraliser son lien. Cet ajout seul ne donne pas accès aux ventes privées : une autorisation officielle reste nécessaire.</p><form action={importStore} className="module-form"><label>Nom de la boutique<input name="name" required minLength={2} placeholder="Ex. Ma boutique"/></label><label>Plateforme<select name="provider" defaultValue="woocommerce"><option value="woocommerce">WooCommerce (à connecter)</option><option value="other">Autre / API personnalisée</option></select></label><label>URL de la boutique<input name="url" type="url" required placeholder="https://ma-boutique.com"/></label><button className="button">Enregistrer la boutique <ArrowUpRight size={15}/></button></form></section>
   <section className="integration-note"><PlugZap size={19}/><div><b>Vos données restent séparées par boutique</b><p>Zenit n’additionne pas les ventes de plateformes différentes sans harmoniser leurs devises et statuts. Les chiffres affichés dans chaque fiche correspondent aux données importées de la plateforme concernée.</p></div></section>
