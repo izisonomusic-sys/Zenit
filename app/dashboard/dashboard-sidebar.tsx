@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity, BarChart3, CalendarDays, ChartNoAxesCombined, ChevronDown,
+  BarChart3, CalendarDays, ChartNoAxesCombined, ChevronDown,
   Code2, FileText, Inbox, LayoutDashboard, Link2, LogOut, Megaphone,
   Package, PlugZap, Plus, Settings2, Store, UserRound, Users
 } from "lucide-react";
