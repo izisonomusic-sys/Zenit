@@ -222,7 +222,7 @@ export async function createMaketouCheckout(formData:FormData){
   workspace_id:membership.workspace_id,connection_id:connection.id,external_sale_id:cartId,
   sale_status:String(cart.status||"waiting_payment"),payment_status:"pending",amount:null,currency:null,
   channel:"Maketou API",product_id:productDocumentId,product_name:product?.name||null,product_type:"digital",
-  external_created_at:cart.createdAt||new Date().toISOString(),created_by:user.id,
+  external_created_at:cart.createdAt||new Date().toISOString(),
   payload:{source:"zenit_checkout",payment_id:cart.paymentId||null,product_document_id:productDocumentId}
  },{onConflict:"connection_id,external_sale_id"});
  if(error){console.error("[ZENIT Maketou cart save]",error);redirect("/dashboard/produits-numeriques?maketou_error=cart_save");}
@@ -263,7 +263,7 @@ export async function syncMaketouCart(formData:FormData){
   sale_status:status,payment_status:normalized,amount:null,currency:null,channel:"Maketou API",
   product_id:productDocumentId||cart?.meta?.productDocumentId||null,product_name:productName,
   product_type:"digital",external_created_at:cart.createdAt||null,external_completed_at:normalized==="paid"?(cart.updatedAt||new Date().toISOString()):null,
-  created_by:user.id,payload:{source:"maketou_cart_status",payment_id:cart.paymentId||null,updated_at:cart.updatedAt||null}
+  payload:{source:"maketou_cart_status",payment_id:cart.paymentId||null,updated_at:cart.updatedAt||null}
  },{onConflict:"connection_id,external_sale_id"});
  if(error){console.error("[ZENIT Maketou cart sync]",error);redirect("/dashboard/boutiques?maketou_error=cart_save");}
  await supabase.from("integration_connections").update({last_synced_at:new Date().toISOString(),sync_status:"success"}).eq("id",connection.id);
