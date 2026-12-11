@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Buffer } from "node:buffer";
 import { createClient } from "@/lib/supabase/server";
 import { hashChariowOAuthState, isTrustedChariowOAuthEndpoint } from "@/lib/chariow/oauth";
 
@@ -45,6 +46,7 @@ export async function GET(request: Request) {
   const verifier = String(metadata.code_verifier || "");
   const resource = String(metadata.resource || "");
   const clientSecret = metadata.client_secret ? String(metadata.client_secret) : "";
+  const tokenAuthMethod = String(metadata.token_endpoint_auth_method || "none");
 
   if (
     !isTrustedChariowOAuthEndpoint(tokenEndpoint) ||
@@ -58,7 +60,7 @@ export async function GET(request: Request) {
 
   const iss = url.searchParams.get("iss");
   if (metadata.authorization_response_iss_parameter_supported === true &&
-      iss && iss !== String(metadata.authorization_server || "")) {
+      iss !== String(metadata.authorization_server || "")) {
     return returnToDashboard(request, "chariow_oauth_error=issuer");
   }
 
@@ -71,14 +73,21 @@ export async function GET(request: Request) {
       code_verifier: verifier,
       resource
     });
-    if (clientSecret) body.set("client_secret", clientSecret);
+    const tokenHeaders: Record<string, string> = {
+      "content-type": "application/x-www-form-urlencoded",
+      accept: "application/json"
+    };
+    if (tokenAuthMethod === "client_secret_post" && clientSecret) {
+      body.set("client_secret", clientSecret);
+    } else if (tokenAuthMethod === "client_secret_basic" && clientSecret) {
+      tokenHeaders.authorization = "Basic " + Buffer.from(clientId + ":" + clientSecret).toString("base64");
+    } else if (tokenAuthMethod !== "none") {
+      return returnToDashboard(request, "chariow_oauth_error=configuration");
+    }
 
     const tokenResponse = await fetch(tokenEndpoint, {
       method: "POST",
-      headers: {
-        "content-type": "application/x-www-form-urlencoded",
-        accept: "application/json"
-      },
+      headers: tokenHeaders,
       body,
       cache: "no-store",
       redirect: "error"
@@ -105,6 +114,7 @@ export async function GET(request: Request) {
       expires_at: expiresAt,
       client_id: clientId,
       client_secret: clientSecret || null,
+      token_endpoint_auth_method: tokenAuthMethod,
       token_endpoint: tokenEndpoint,
       authorization_server: String(metadata.authorization_server || ""),
       resource,
