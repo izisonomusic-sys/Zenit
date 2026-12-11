@@ -55,8 +55,14 @@ function chariowValue(value:any){
 
 function chariowDate(value:any){
  if(!value)return null;
- const date=new Date(value);
+ const date=new Date(typeof value==="number"&&value<10_000_000_000?value*1000:value);
  return Number.isNaN(date.getTime())?null:date.toISOString();
+}
+
+function chariowNumeric(value:any){
+ if(value===null||value===undefined||value==="")return null;
+ const numeric=Number(value);
+ return Number.isFinite(numeric)?numeric:null;
 }
 
 async function getChariowMcpCredential(supabase:any,workspaceId:string,connectionId:string,rawSecret:string):Promise<ChariowOAuthCredential>{
@@ -158,7 +164,7 @@ async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:strin
     name:String(product.name??product.title??product.label??"Produit Chariow"),
     product_type:String(product.type??product.product_type??product.kind??"digital"),
     product_status:String(product.status??(product.is_published===false?"draft":"published")),
-    price:price===null?null:Number(price),
+    price:chariowNumeric(price),
     currency:String(product.currency??product.price?.currency??product.pricing?.currency??"XOF"),
     public_url:product.url??product.public_url??product.checkout_url??null,
     image_url:typeof rawImage==="string"?rawImage:null,
@@ -183,10 +189,10 @@ async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:strin
     workspace_id:workspaceId,connection_id:connectionId,external_sale_id:storeId+":"+saleId,
     sale_status:String(sale.status??sale.sale_status??"unknown"),
     payment_status:String(payment.status??sale.payment_status??sale.status??"unknown"),
-    amount:amount===null?null:Number(amount),
-    original_amount:chariowValue(sale.original_amount),
-    settlement_amount:chariowValue(sale.settlement_amount??sale.settlement?.amount),
-    fee_amount:chariowValue(sale.fee_amount??sale.fees??sale.settlement?.fee),
+    amount:chariowNumeric(amount),
+    original_amount:chariowNumeric(chariowValue(sale.original_amount)),
+    settlement_amount:chariowNumeric(chariowValue(sale.settlement_amount??sale.settlement?.amount)),
+    fee_amount:chariowNumeric(chariowValue(sale.fee_amount??sale.fees??sale.settlement?.fee)),
     currency:String(sale.currency??sale.amount?.currency??sale.total?.currency??payment.currency??"XOF"),
     channel:String(sale.channel?.name??sale.channel??"Chariow"),
     product_id:product.id?storeId+":"+String(product.id):null,
@@ -218,6 +224,9 @@ export async function syncChariow(formData:FormData){
  const supabase=await createClient();const{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const{data:memberships}=await supabase.from("workspace_members").select("workspace_id,role").eq("user_id",user.id).limit(1);const membership=memberships?.[0];if(!membership)redirect("/dashboard");
  if(!["owner","admin"].includes(membership.role))redirect("/dashboard/boutiques?sync_error=permission");
+ const{data:connection,error:connectionError}=await supabase.from("integration_connections").select("id,workspace_id")
+  .eq("id",connectionId).eq("workspace_id",membership.workspace_id).eq("provider","chariow").maybeSingle();
+ if(connectionError||!connection)redirect("/dashboard/boutiques?sync_error=connection");
  const{data:apiKey,error:keyError}=await supabase.rpc("zenit_get_chariow_secret",{p_connection_id:connectionId});if(keyError||!apiKey)redirect("/dashboard/boutiques?sync_error=secret");
  let storedCredential:any=null;
  try{storedCredential=JSON.parse(String(apiKey));}catch{/* Legacy API key is plain text. */}
