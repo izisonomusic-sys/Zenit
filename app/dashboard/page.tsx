@@ -109,7 +109,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </header>
 
       {params.chariow_oauth_error && <div className="overview-oauth-error"><b>Connexion Chariow non terminée</b><span>{chariowOAuthErrors[params.chariow_oauth_error] || "Une erreur est survenue pendant la connexion à Chariow."}</span><Link href="/api/integrations/chariow/start">Réessayer <ArrowRight size={13}/></Link></div>}
-      {params.oauth === "success" && <div className="overview-oauth-success"><span>✓</span><div><b>{platformNames[params.provider || ""] || "Votre compte"} est connecté à Zenit.</b><small>Autorisation enregistrée. Les indicateurs apparaîtront au fur et à mesure que la première synchronisation sera effectuée.</small></div><Link href="/dashboard/integrations">Voir la connexion <ArrowRight size={13}/></Link></div>}
+      {params.oauth === "success" && <div className="overview-oauth-success"><span>✓</span><div><b>{platformNames[params.provider || ""] || "Votre compte"} est connecté à Zenit.</b><small>Autorisation enregistrée. Les indicateurs apparaîtront au fur et à mesure que la première synchronisation sera effectuée.</small></div><Link href={params.provider === "chariow" ? "/dashboard/boutiques" : "/dashboard/integrations"}>{params.provider === "chariow" ? "Importer mes données" : "Voir la connexion"} <ArrowRight size={13}/></Link></div>}
 
       <section className="overview-hero">
         <div className="overview-hero-copy">
