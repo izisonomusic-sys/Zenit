@@ -8,20 +8,26 @@ const money=(value:number,currency:string)=>{try{return new Intl.NumberFormat("f
 export default async function DigitalProductsPage({searchParams}:{searchParams:Promise<{added?:string;error?:string;chariow_connected?:string;chariow_error?:string}>}){
  const supabase=await createClient();const{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const{data:memberships}=await supabase.from("workspace_members").select("workspace_id,role").eq("user_id",user.id).limit(1);const membership=memberships?.[0];if(!membership)redirect("/dashboard");
- const [productResult,connectionResult,params]=await Promise.all([
-  supabase.from("tracked_projects").select("id,name,website_url,created_at,is_active").eq("workspace_id",membership.workspace_id).eq("platform","other").order("created_at",{ascending:false}),
+ const [productSourcesResult,connectionResult,params]=await Promise.all([
+  supabase.from("data_sources").select("project_id,name,config").eq("workspace_id",membership.workspace_id).eq("source","other").contains("config",{provider:"digital_product"}),
   supabase.from("integration_connections").select("id,provider,display_name,status,last_synced_at").eq("workspace_id",membership.workspace_id).in("provider",["chariow","maketou"]).order("created_at",{ascending:false}),
   searchParams
  ]);
- const paramsValue=await params;const products=productResult.data||[];const connections=connectionResult.data||[];
+ const paramsValue=await params;const productProjectIds=(productSourcesResult.data||[]).map(source=>source.project_id).filter(Boolean) as string[];
+ const {data:products}=productProjectIds.length?await supabase.from("tracked_projects").select("id,name,website_url,created_at,is_active").eq("workspace_id",membership.workspace_id).in("id",productProjectIds).order("created_at",{ascending:false}):{data:[]};
+ const connections=connectionResult.data||[];
  const chariow=connections.find(connection=>connection.provider==="chariow"&&connection.status==="connected");
  const [{data:catalogRows},{data:saleRows}]=chariow?await Promise.all([
   supabase.from("commerce_products").select("id,external_product_id,name,product_type,product_status,price,currency,public_url,image_url,synced_at").eq("workspace_id",membership.workspace_id).eq("connection_id",chariow.id).order("name",{ascending:true}).limit(200),
   supabase.from("commerce_sales").select("id,amount,currency,sale_status,payment_status").eq("workspace_id",membership.workspace_id).eq("connection_id",chariow.id).limit(1000)
  ]):[{data:[]},{data:[]}];
  const catalog=catalogRows||[];const sales=saleRows||[];
- const salesRevenue=sales.filter(row=>["paid","completed","success","succeeded"].includes(String(row.payment_status||row.sale_status).toLowerCase())).reduce((sum,row)=>sum+Number(row.amount||0),0);
- const salesCurrency=sales.find(row=>row.currency)?.currency||"XOF";
+ const revenueByCurrency=new Map<string,number>();
+ for(const row of sales.filter(row=>["paid","completed","success","succeeded"].includes(String(row.payment_status||row.sale_status).toLowerCase()))){
+  const currency=String(row.currency||"XOF");
+  revenueByCurrency.set(currency,(revenueByCurrency.get(currency)||0)+Number(row.amount||0));
+ }
+ const revenueLabel=revenueByCurrency.size?[...revenueByCurrency.entries()].map(([currency,value])=>money(value,currency)).join(" · "):"—";
  const isAdmin=["owner","admin"].includes(membership.role);
  return <main className="dashboard-main module-main">
   <Link href="/dashboard" className="module-back">← Tableau de bord</Link>
@@ -50,7 +56,7 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
    <div className="project-analytics-kpis">
     <article><span><Package size={16}/> Produits importés</span><b>{catalog.length}</b><small>Catalogue synchronisé</small></article>
     <article><span><ShoppingBag size={16}/> Ventes importées</span><b>{sales.length}</b><small>Transactions reçues</small></article>
-    <article><span><CheckCircle2 size={16}/> Revenus confirmés</span><b>{money(salesRevenue,salesCurrency)}</b><small>Selon les statuts importés</small></article>
+    <article><span><CheckCircle2 size={16}/> Revenus confirmés</span><b>{revenueLabel}</b><small>Selon les statuts importés</small></article>
    </div>
    <div className="chariow-sync-row"><span>La synchronisation actualise le catalogue et les ventes.</span><Link className="button small" href="/dashboard/boutiques#chariow-details"><RefreshCw size={14}/> Ouvrir le centre de synchronisation</Link></div>
   </section>}
