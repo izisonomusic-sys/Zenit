@@ -57,7 +57,7 @@ function chariowDate(value:any){
  return Number.isNaN(date.getTime())?null:date.toISOString();
 }
 
-async function getChariowMcpCredential(supabase:any,connectionId:string,rawSecret:string):Promise<ChariowOAuthCredential>{
+async function getChariowMcpCredential(supabase:any,workspaceId:string,connectionId:string,rawSecret:string):Promise<ChariowOAuthCredential>{
  let credential:ChariowOAuthCredential;
  try{credential=JSON.parse(rawSecret) as ChariowOAuthCredential;}
  catch{throw new Error("Legacy REST API key; MCP OAuth is not configured.");}
@@ -88,14 +88,11 @@ async function getChariowMcpCredential(supabase:any,connectionId:string,rawSecre
    scope:String(refreshed.scope||credential.scope||"")
   };
   const {error}=await supabase.rpc("zenit_save_chariow_mcp_connection",{
-   p_workspace_id:null,
+   p_workspace_id:workspaceId,
    p_scopes:String(credential.scope||"").split(/\\s+/).filter(Boolean),
    p_token_payload:credential
   });
-  if(error){
-   // A refreshed credential must never be used without persisting token rotation.
-   throw new Error("CHARIOW_REAUTHORIZE");
-  }
+  if(error)throw new Error("CHARIOW_REAUTHORIZE");
  }
  return credential;
 }
@@ -125,20 +122,7 @@ async function callChariowListTool(client:any,tool:any,storeId?:string){
 }
 
 async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:string,rawSecret:string){
- const stored:ChariowOAuthCredential=JSON.parse(rawSecret);
- const credential=await getChariowMcpCredential(supabase,connectionId,rawSecret);
- // Refresh is stored under the same secret reference by the owner/admin-only Vault RPC.
- if(credential!==stored){
-  const {data:membership}=await supabase.from("workspace_members")
-   .select("workspace_id").eq("workspace_id",workspaceId).limit(1).maybeSingle();
-  if(!membership)throw new Error("Workspace unavailable while refreshing Chariow OAuth.");
-  const {error}=await supabase.rpc("zenit_save_chariow_mcp_connection",{
-   p_workspace_id:workspaceId,
-   p_scopes:String(credential.scope||"").split(/\\s+/).filter(Boolean),
-   p_token_payload:credential
-  });
-  if(error)throw new Error("Could not persist refreshed Chariow OAuth tokens.");
- }
+ const credential=await getChariowMcpCredential(supabase,workspaceId,connectionId,rawSecret);
  const client=await ChariowMcpClient.connect(credential.access_token);
  const tools=await client.listTools();
  const storesTool=findChariowTool(tools,"list_stores","stores_list");
@@ -214,7 +198,7 @@ async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:strin
  }
  const syncedAt=new Date().toISOString();
  await supabase.from("integration_connections").update({
-  last_synced_at:syncedAt,last_sync_error:null,sync_status:"connected",next_sync_at:null
+  last_synced_at:syncedAt,last_sync_error:null
  }).eq("id",connectionId);
  await supabase.from("data_sources").update({last_synced_at:syncedAt,status:"connected"})
   .eq("workspace_id",workspaceId).contains("config",{connection_id:connectionId});
