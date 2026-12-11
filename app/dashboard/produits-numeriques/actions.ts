@@ -154,7 +154,7 @@ async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:strin
   const storeId=String(store.id??store.store_id??store.storeId??store.uuid??"");
   if(!storeId)continue;
   const products=await callChariowListTool(client,productsTool,storeId);
-  const productRows=products.map((product:any)=>{
+  const productRows:any[]=products.map((product:any)=>{
    const productId=String(product.id??product.product_id??product.productId??product.document_id??product.product_document_id??"");
    if(!productId)return null;
    const price=chariowValue(product.price??product.pricing??product.amount);
@@ -179,7 +179,7 @@ async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:strin
   }
 
   const sales=await callChariowListTool(client,salesTool,storeId);
-  const saleRows=sales.map((sale:any)=>{
+  const saleRows:any[]=sales.map((sale:any)=>{
    const saleId=String(sale.id??sale.sale_id??sale.order_id??sale.orderId??"");
    if(!saleId)return null;
    const payment=sale.payment??{};
