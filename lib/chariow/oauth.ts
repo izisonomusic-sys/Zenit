@@ -77,7 +77,7 @@ function parseResourceMetadataChallenge(value: string | null) {
 
 async function fetchJson(url: string, init?: RequestInit) {
   if (!isTrustedChariowUrl(url)) throw new Error("Chariow OAuth discovery returned an untrusted URL.");
-  const response = await fetch(url, { ...init, cache: "no-store", redirect: "error" });
+  const response = await fetch(url, { headers: { "MCP-Protocol-Version": "2025-03-26", accept: "application/json", ...(init?.headers || {}) }, ...init, cache: "no-store", redirect: "error" });
   const body = await response.text();
   let json: any = null;
   try { json = body ? JSON.parse(body) : null; } catch { /* parsed below as a protocol error */ }
@@ -129,14 +129,26 @@ async function discoverAuthorizationServer(issuer: string): Promise<Authorizatio
   for (const candidate of authorizationMetadataCandidates(issuer)) {
     try {
       const metadata = await fetchJson(candidate) as AuthorizationServerMetadata;
-      if (metadata.authorization_endpoint && metadata.token_endpoint && metadata.registration_endpoint) {
-        return metadata;
+      if (metadata.authorization_endpoint && metadata.token_endpoint) {
+        return {
+          ...metadata,
+          issuer: metadata.issuer || issuer,
+          registration_endpoint: metadata.registration_endpoint || undefined
+        };
       }
     } catch {
       // Try the next standard issuer metadata location.
     }
   }
-  throw new Error("Le serveur OAuth Chariow n'annonce pas d'endpoint d'enregistrement dynamique.");
+  // MCP authorization specifies these fallback paths when RFC 8414 metadata is absent.
+  const base = new URL(issuer);
+  const origin = base.origin;
+  return {
+    issuer,
+    authorization_endpoint: new URL("/authorize", origin).toString(),
+    token_endpoint: new URL("/token", origin).toString(),
+    registration_endpoint: new URL("/register", origin).toString()
+  };
 }
 
 export async function beginChariowMcpAuthorization(siteUrl: string) {
@@ -149,11 +161,13 @@ export async function beginChariowMcpAuthorization(siteUrl: string) {
   if (!issuer) throw new Error("Chariow n'a pas annoncé de serveur d'autorisation.");
   const authMetadata = await discoverAuthorizationServer(issuer);
 
-  const registration = await fetchJson(authMetadata.registration_endpoint!, {
+  if (!authMetadata.registration_endpoint) throw new Error("Chariow OAuth does not expose dynamic client registration.");
+  const registration = await fetchJson(authMetadata.registration_endpoint, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
       client_name: "Zenit",
+      application_type: "web",
       client_uri: siteUrl,
       redirect_uris: [redirectUri],
       grant_types: ["authorization_code", "refresh_token"],
