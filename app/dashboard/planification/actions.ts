@@ -73,7 +73,7 @@ export async function saveSocialPost(formData: FormData) {
     try {
       scheduledAt = localDateTimeToIso(dateTime, timezone);
     } catch {
-      redirect("/dashboard/planification?error=date");
+      redirect("/dashboard/planification" + returnQuery + "error=date");
     }
     if (!scheduledAt || new Date(scheduledAt).getTime() <= Date.now()) {
       redirect("/dashboard/planification" + returnQuery + "error=past");
