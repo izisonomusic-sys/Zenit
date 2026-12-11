@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin).replace(/\/+$/, "");
+    const siteUrl = "https://zenit-unv7.onrender.com";
     const authorization = await beginChariowMcpAuthorization(siteUrl);
     const { error } = await supabase.rpc("zenit_create_chariow_mcp_oauth_state", {
       p_state_hash: authorization.stateHash,
