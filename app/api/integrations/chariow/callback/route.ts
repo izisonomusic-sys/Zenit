@@ -113,11 +113,8 @@ export async function GET(request: Request) {
     };
 
     const scopes = String(token.scope || "").split(/\s+/).filter(Boolean);
-    const { error: saveError } = await supabase.rpc("zenit_save_oauth_connection", {
+    const { error: saveError } = await supabase.rpc("zenit_save_chariow_mcp_connection", {
       p_workspace_id: pending.workspace_id,
-      p_provider: "chariow",
-      p_display_name: "Chariow · connexion sécurisée",
-      p_external_account_id: "chariow-mcp",
       p_scopes: scopes,
       p_token_payload: tokenPayload
     });
