@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowRight, CalendarDays, ChartNoAxesCombined, CirclePlus, Clock3,
-  FileText, Instagram, MessageCircle, Send, Users, Youtube
+  FileText, Instagram, MessageCircle, Send, Users, Youtube,
+  Store, Package, Globe2, ShoppingBag, PlugZap, Layers3
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,7 +47,7 @@ export default async function DashboardPage() {
     ? memberships[0].workspaces[0]
     : memberships[0].workspaces;
 
-  const [connectionsResult, postsResult] = await Promise.all([
+  const [connectionsResult, postsResult, projectsResult, salesResult, productsResult] = await Promise.all([
     supabase.from("integration_connections")
       .select("id,provider,display_name,status,last_synced_at")
       .eq("workspace_id", workspaceId)
@@ -56,11 +57,27 @@ export default async function DashboardPage() {
       .select("id,title,caption,platforms,status,scheduled_at,timezone,created_at")
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: false })
-      .limit(300)
+      .limit(300),
+    supabase.from("tracked_projects")
+      .select("id,platform,is_active")
+      .eq("workspace_id", workspaceId),
+    supabase.from("commerce_sales")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId),
+    supabase.from("commerce_products")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId)
   ]);
 
   const connections = connectionsResult.data || [];
   const posts = postsResult.data || [];
+  const projects = projectsResult.data || [];
+  const activeProjects = projects.filter((project) => project.is_active);
+  const trackedStores = activeProjects.filter((project) => project.platform === "ecommerce").length;
+  const trackedApps = activeProjects.filter((project) => project.platform !== "ecommerce").length;
+  const importedSales = salesResult.count || 0;
+  const importedProducts = productsResult.count || 0;
+  const connectedTools = connections.filter((item) => item.status === "connected").length;
   const connected = connections.filter((item) => item.status === "connected" && ["instagram", "facebook", "tiktok", "youtube", "linkedin", "x"].includes(String(item.provider)));
   const scheduled = posts.filter((item) => item.status === "scheduled" && item.scheduled_at && new Date(item.scheduled_at).getTime() >= Date.now());
   const drafts = posts.filter((item) => item.status === "draft");
@@ -86,12 +103,12 @@ export default async function DashboardPage() {
 
       <section className="home-welcome">
         <div className="home-welcome-copy">
-          <span className="home-kicker">VOTRE STUDIO DE GESTION SOCIAL</span>
-          <h2>Vos réseaux.<br /><em>Votre stratégie.</em></h2>
-          <p>Préparez vos contenus, organisez vos publications et suivez les signaux importants de votre activité sans passer d'une application à l'autre.</p>
+          <span className="home-kicker">VOTRE CENTRE DE PILOTAGE DIGITAL</span>
+          <h2>Votre business.<br /><em>Vos performances.</em></h2>
+          <p>Suivez vos réseaux sociaux, vos boutiques en ligne et vos applications SaaS depuis un seul espace. Zenit rassemble vos indicateurs pour vous aider à prendre de meilleures décisions.</p>
           <div className="home-actions">
-            <Link href="/dashboard/planification" className="button">Ouvrir le planning <ArrowRight size={16} /></Link>
-            <Link href="/dashboard/reseaux-sociaux" className="home-secondary-link">Connecter mes comptes</Link>
+            <Link href="/dashboard/analyses" className="button">Voir mes performances <ArrowRight size={16} /></Link>
+            <Link href="/dashboard/integrations" className="home-secondary-link">Connecter mes outils</Link>
           </div>
         </div>
         <div className="home-welcome-art" aria-label="Aperçu de la planification">
@@ -111,6 +128,13 @@ export default async function DashboardPage() {
         <article><span><CalendarDays size={16} /> Publications programmées</span><b>{number(scheduled.length)}</b><small>Contenus enregistrés dans le planning</small></article>
         <article><span><FileText size={16} /> Brouillons</span><b>{number(drafts.length)}</b><small>Idées et contenus à finaliser</small></article>
         <article><span><ChartNoAxesCombined size={16} /> Publications publiées</span><b>{number(published.length)}</b><small>Contenus marqués comme publiés</small></article>
+      </section>
+
+      <section className="home-business-kpis">
+        <article><span><Store size={20} /> Boutiques suivies</span><b>{number(trackedStores)}</b><small>Shopify, Chariow et autres commerces</small><Link href="/dashboard/boutiques">Gérer mes boutiques <ArrowRight size={14}/></Link></article>
+        <article><span><ShoppingBag size={20} /> Ventes importées</span><b>{number(importedSales)}</b><small>Transactions réellement reçues</small><Link href="/dashboard/boutiques">Voir mes ventes <ArrowRight size={14}/></Link></article>
+        <article><span><Package size={20} /> Produits synchronisés</span><b>{number(importedProducts)}</b><small>Catalogue des boutiques connectées</small><Link href="/dashboard/produits-numeriques">Voir mon catalogue <ArrowRight size={14}/></Link></article>
+        <article><span><Globe2 size={20} /> Sites et SaaS suivis</span><b>{number(trackedApps)}</b><small>Applications et sites enregistrés</small><Link href="/dashboard/saas">Piloter mes applications <ArrowRight size={14}/></Link></article>
       </section>
 
       <section className="home-main-grid">
@@ -143,17 +167,17 @@ export default async function DashboardPage() {
         </article>
 
         <article className="home-panel home-connect-panel">
-          <div className="home-panel-heading"><div><span className="eyebrow">VOS RÉSEAUX</span><h2>Comptes et connexions</h2></div><Link href="/dashboard/reseaux-sociaux">Gérer <ArrowRight size={14} /></Link></div>
+          <div className="home-panel-heading"><div><span className="eyebrow">VOS INTÉGRATIONS</span><h2>Outils connectés</h2></div><Link href="/dashboard/integrations">Gérer <ArrowRight size={14} /></Link></div>
           {connected.length === 0 ? (
             <div className="home-empty compact">
               <Users size={23} />
-              <b>Aucun compte relié pour le moment</b>
-              <p>Connectez vos profils professionnels pour préparer la collecte de vos statistiques.</p>
-              <Link href="/dashboard/reseaux-sociaux" className="home-outline-button">Voir les réseaux disponibles <ArrowRight size={14} /></Link>
+              <b>Aucun outil relié pour le moment</b>
+              <p>Connectez vos réseaux, vos boutiques et vos applications pour centraliser vos indicateurs.</p>
+              <Link href="/dashboard/integrations" className="home-outline-button">Ouvrir le catalogue <ArrowRight size={14} /></Link>
             </div>
           ) : (
             <div className="home-connected-list">
-              {connected.map((item) => (
+              {connections.filter((item) => item.status === "connected").slice(0, 6).map((item) => (
                 <div key={item.id}><span className="home-connection-icon">{String(item.provider).slice(0, 1).toUpperCase()}</span><b>{item.display_name}</b><small>{platformNames[item.provider] || item.provider}</small><i>Connecté</i></div>
               ))}
             </div>
@@ -164,8 +188,13 @@ export default async function DashboardPage() {
       <section className="home-tools">
         <div className="home-panel-heading"><div><span className="eyebrow">VOTRE BOÎTE À OUTILS</span><h2>Les espaces Zenit</h2></div></div>
         <div className="home-tool-grid">
+          <Link href="/dashboard/reseaux-sociaux"><Users /><b>Réseaux sociaux</b><span>Connecter Instagram, Facebook, TikTok, YouTube et LinkedIn</span><ArrowRight /></Link>
           <Link href="/dashboard/planification"><CalendarDays /><b>Planification</b><span>Calendrier, brouillons et contenus programmés</span><ArrowRight /></Link>
-          <Link href="/dashboard/analyses"><ChartNoAxesCombined /><b>Analyses</b><span>Comprendre l'évolution de vos performances</span><ArrowRight /></Link>
+          <Link href="/dashboard/analyses"><ChartNoAxesCombined /><b>Analyses globales</b><span>Comprendre l'évolution de vos performances</span><ArrowRight /></Link>
+          <Link href="/dashboard/boutiques"><Store /><b>Boutiques et ventes</b><span>Shopify, Chariow et vos ventes en ligne</span><ArrowRight /></Link>
+          <Link href="/dashboard/produits-numeriques"><Package /><b>Produits numériques</b><span>Ebooks, formations et catalogue digital</span><ArrowRight /></Link>
+          <Link href="/dashboard/saas"><Globe2 /><b>Sites et SaaS</b><span>Suivre les visiteurs, inscriptions et événements métier</span><ArrowRight /></Link>
+          <Link href="/dashboard/integrations"><PlugZap /><b>Catalogue d’applications</b><span>Connecter vos outils et vos services</span><ArrowRight /></Link>
           <Link href="/dashboard/inbox"><MessageCircle /><b>Boîte de réception</b><span>Centraliser les échanges avec votre audience</span><ArrowRight /></Link>
           <Link href="/dashboard/rapports"><FileText /><b>Rapports</b><span>Préparer des bilans et partager vos résultats</span><ArrowRight /></Link>
           <Link href="/dashboard/liens"><Send /><b>Liens intelligents</b><span>Rassembler vos liens et suivre les clics</span><ArrowRight /></Link>
