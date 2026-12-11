@@ -1173,3 +1173,116 @@ body{background:var(--zenit-bg);color:var(--zenit-ink)}
 .overview-oauth-error>b{font-size:10px}
 .overview-oauth-error>span{flex:1;min-width:220px;color:#986d64;font-size:9px;line-height:1.5}
 .overview-oauth-error>a{display:flex;align-items:center;gap:5px;color:#a64e3c;font-size:9px;font-weight:800;text-decoration:none}
+
+
+/* Public homepage refinement — clearer hierarchy, balanced layout and responsive spacing */
+.landing-page{background:#f7f9fd;color:#142b48}
+.landing-page .site-nav{width:min(1320px,calc(100% - 80px));height:88px}
+.landing-page .site-nav-links{gap:30px}
+.landing-page .site-nav-links a,.landing-page .site-login{font-size:13px}
+.landing-page .site-nav-actions .button{min-height:46px;padding:0 19px;font-size:12px}
+.landing-page .landing-hero{width:min(1320px,calc(100% - 80px));min-height:650px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:64px;padding:72px 0}
+.landing-page .landing-eyebrow{font-size:10px;letter-spacing:.12em}
+.landing-page .landing-hero h1{font-size:clamp(48px,5vw,70px);line-height:1.04;margin:25px 0 22px}
+.landing-page .landing-hero-copy>p{max-width:590px;font-size:16px;line-height:1.8}
+.landing-page .landing-hero-actions{gap:24px;margin-top:32px}
+.landing-page .landing-hero-actions .button{min-height:48px;padding:0 19px;font-size:13px}
+.landing-page .landing-text-link{font-size:13px}
+.landing-page .landing-trust{gap:22px;margin-top:34px;font-size:11px}
+.landing-page .landing-product-preview{padding:26px 12px}
+.landing-page .preview-content{padding:24px}
+.landing-page .preview-heading span{font-size:9px}
+.landing-page .preview-heading b{font-size:23px}
+.landing-page .preview-kpis{gap:11px;margin:19px 0 23px}
+.landing-page .preview-kpis>div{padding:14px}
+.landing-page .preview-kpis small{font-size:10px}
+.landing-page .preview-kpis b{font-size:23px}
+.landing-page .preview-kpis i{font-size:9px}
+.landing-page .preview-calendar-head b{font-size:13px}
+.landing-page .preview-calendar>div{min-height:130px;padding:10px 8px}
+.landing-page .preview-calendar>div>small{font-size:8px}
+.landing-page .preview-post{font-size:9px;padding:8px 6px}
+.landing-page .preview-foot{font-size:8px;padding:13px 18px}
+.landing-page .landing-float{font-size:11px;padding:12px 15px}
+.landing-page .landing-strip{gap:34px;padding:23px 30px}
+.landing-page .landing-strip span{font-size:9px}
+.landing-page .landing-strip b{font-size:11px}
+.landing-page .landing-features{width:min(1240px,calc(100% - 80px));padding:104px 0 112px}
+.landing-page .landing-section-heading{margin-bottom:42px}
+.landing-page .landing-section-heading h2,.landing-page .landing-africa h2,.landing-page .landing-cta h2{font-size:clamp(38px,4vw,50px)}
+.landing-page .landing-section-heading>p{font-size:14px;line-height:1.8;max-width:430px}
+.landing-page .landing-feature-grid{gap:18px}
+.landing-page .landing-feature-card{min-height:225px;padding:26px;border-radius:17px}
+.landing-page .landing-feature-top span{width:44px;height:44px}
+.landing-page .landing-feature-top small{font-size:10px}
+.landing-page .landing-feature-card h3{font-size:19px;margin:20px 0 9px}
+.landing-page .landing-feature-card p{font-size:13px;line-height:1.75}
+.landing-page .landing-workflow{gap:84px;padding-top:94px;padding-bottom:94px}
+.landing-page .landing-workflow-copy h2{font-size:54px}
+.landing-page .landing-workflow-copy p{font-size:14px;line-height:1.8}
+.landing-page .landing-workflow-copy .button{min-height:46px;font-size:12px}
+.landing-page .landing-steps article{padding:25px 0}
+.landing-page .landing-steps h3{font-size:17px}
+.landing-page .landing-steps p{font-size:12px;line-height:1.7}
+.landing-page .landing-africa{width:min(1240px,calc(100% - 80px));padding:104px 0;gap:80px}
+.landing-page .landing-africa-copy p{font-size:14px;line-height:1.8}
+.landing-page .landing-africa-points>div{padding:20px;font-size:12px}
+.landing-page .landing-cta{padding:90px 24px 96px}
+.landing-page .landing-cta p{font-size:13px}
+.landing-page .landing-cta .button{min-height:47px;font-size:12px}
+.landing-page .landing-footer{padding-top:54px}
+.landing-page .landing-footer-main{padding-bottom:45px}
+.landing-page .landing-footer p,.landing-page .landing-footer-main a:not(.brand){font-size:12px}
+.landing-page .landing-footer-main>div>b{font-size:9px}
+.landing-page .landing-footer-bottom{font-size:9px;padding:18px 0}
+@media(max-width:1000px){
+ .landing-page .site-nav,.landing-page .landing-hero,.landing-page .landing-features,.landing-page .landing-africa{width:calc(100% - 48px)}
+ .landing-page .site-nav-links{gap:17px}
+ .landing-page .landing-hero{gap:28px;min-height:0}
+ .landing-page .landing-hero h1{font-size:clamp(42px,5.5vw,58px)}
+ .landing-page .landing-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .landing-page .site-nav{width:calc(100% - 36px);min-height:76px}
+ .landing-page .site-nav-actions .button{font-size:11px}
+ .landing-page .landing-hero{width:calc(100% - 36px);grid-template-columns:1fr;gap:24px;padding:50px 0 44px}
+ .landing-page .landing-hero h1{font-size:clamp(42px,9vw,56px)}
+ .landing-page .landing-hero-copy>p{font-size:14px}
+ .landing-page .landing-product-preview{max-width:650px}
+ .landing-page .landing-features,.landing-page .landing-africa{width:calc(100% - 36px)}
+ .landing-page .landing-features{padding:65px 0}
+ .landing-page .landing-section-heading h2,.landing-page .landing-africa h2,.landing-page .landing-cta h2{font-size:36px}
+ .landing-page .landing-section-heading>p{font-size:13px}
+ .landing-page .landing-workflow{padding:62px 22px;gap:30px}
+ .landing-page .landing-workflow-copy h2{font-size:42px}
+ .landing-page .landing-africa{padding:64px 0;gap:28px}
+ .landing-page .landing-footer{padding:38px 22px 0}
+}
+@media(max-width:520px){
+ .landing-page .site-nav{align-items:center}
+ .landing-page .site-nav .brand{font-size:14px}
+ .landing-page .site-nav-actions{gap:9px}
+ .landing-page .site-nav-actions .site-login{font-size:11px}
+ .landing-page .site-nav-actions .button{padding:0 11px;min-height:36px}
+ .landing-page .landing-eyebrow{font-size:8px;letter-spacing:.08em}
+ .landing-page .landing-hero h1{font-size:39px}
+ .landing-page .landing-hero-copy>p{font-size:13px;line-height:1.7}
+ .landing-page .landing-hero-actions{align-items:flex-start;flex-direction:column;gap:14px}
+ .landing-page .landing-trust{font-size:9px;gap:12px}
+ .landing-page .landing-product-preview{padding:14px 0}
+ .landing-page .preview-content{padding:13px}
+ .landing-page .preview-calendar{gap:3px}
+ .landing-page .preview-calendar>div{min-height:95px;padding:5px 3px}
+ .landing-page .preview-post{font-size:7px}
+ .landing-page .landing-float{display:none}
+ .landing-page .landing-strip{gap:12px 16px;padding:17px}
+ .landing-page .landing-strip b{font-size:9px}
+ .landing-page .landing-feature-grid{grid-template-columns:1fr}
+ .landing-page .landing-feature-card{min-height:185px;padding:21px}
+ .landing-page .landing-feature-card h3{font-size:18px}
+ .landing-page .landing-feature-card p{font-size:12px}
+ .landing-page .landing-workflow{padding:50px 18px}
+ .landing-page .landing-africa-points>div{font-size:11px;padding:15px}
+ .landing-page .landing-footer-main{grid-template-columns:1fr 1fr}
+ .landing-page .landing-footer-main>div:first-child{grid-column:1/-1}
+}
