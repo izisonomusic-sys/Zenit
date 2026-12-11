@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   Activity, ArrowRight, CalendarDays, ChartNoAxesCombined, CirclePlus,
-  Clock3, FileText, Globe2, MessageCircle, Package, PlugZap,
+  Clock3, FileText, Globe2, Package, PlugZap,
   ShoppingBag, Store, Users, Instagram, Youtube
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
