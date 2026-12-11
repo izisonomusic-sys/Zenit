@@ -12,24 +12,44 @@ function config(provider:string):ProviderConfig|null{
  if(provider==="instagram"||provider==="facebook"||provider==="meta_ads")return meta;
  if(provider==="tiktok")return tiktok;
  if(provider==="linkedin")return linkedin;
+ if(provider==="shopify")return {clientId:process.env.SHOPIFY_CLIENT_ID,authorizeUrl:"",scopes:["read_products","read_orders"],label:"Shopify"};
  return null;
+}
+function validShopDomain(value:string){
+ const shop=value.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/$/,"");
+ return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(shop)?shop:null;
 }
 export async function GET(request:NextRequest){
  const provider=request.nextUrl.searchParams.get("provider")||"";
  const cfg=config(provider);
  if(!cfg)return NextResponse.redirect(new URL("/dashboard/integrations?oauth_error=provider",request.url));
- const clientSecret=provider==="ga4"||provider==="youtube"||provider==="google_ads"?process.env.GOOGLE_CLIENT_SECRET:provider==="instagram"||provider==="facebook"||provider==="meta_ads"?process.env.META_APP_SECRET:provider==="tiktok"?process.env.TIKTOK_CLIENT_SECRET:process.env.LINKEDIN_CLIENT_SECRET;
+ const clientSecret=provider==="ga4"||provider==="youtube"||provider==="google_ads"?process.env.GOOGLE_CLIENT_SECRET:provider==="instagram"||provider==="facebook"||provider==="meta_ads"?process.env.META_APP_SECRET:provider==="tiktok"?process.env.TIKTOK_CLIENT_SECRET:provider==="shopify"?process.env.SHOPIFY_CLIENT_SECRET:process.env.LINKEDIN_CLIENT_SECRET;
  if(!cfg.clientId||!clientSecret)return NextResponse.redirect(new URL("/dashboard/integrations?oauth_error=not_configured&provider="+provider,request.url));
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)return NextResponse.redirect(new URL("/login",request.url));
+
+ let shopDomain="";
+ if(provider==="shopify"){
+  shopDomain=validShopDomain(request.nextUrl.searchParams.get("shop")||"")||"";
+  if(!shopDomain)return NextResponse.redirect(new URL("/dashboard/boutiques?shopify_error=invalid_shop",request.url));
+ }
  const random=randomBytes(24).toString("hex");
- const state=provider+"."+random;
+ const state=provider==="shopify"?"shopify."+Buffer.from(shopDomain).toString("base64url")+"."+random:provider+"."+random;
  const stateHash=createHash("sha256").update(state).digest("hex");
  const {error}=await supabase.rpc("zenit_create_oauth_state",{p_state_hash:stateHash,p_provider:provider});
  if(error)return NextResponse.redirect(new URL("/dashboard/integrations?oauth_error=state",request.url));
  const siteUrl=(process.env.NEXT_PUBLIC_SITE_URL||new URL(request.url).origin).replace(/\/+$/,"");
  const redirectUri=siteUrl+"/api/integrations/oauth/callback";
+
+ if(provider==="shopify"){
+  const auth=new URL("https://"+shopDomain+"/admin/oauth/authorize");
+  auth.searchParams.set("client_id",cfg.clientId);
+  auth.searchParams.set("scope",cfg.scopes.join(","));
+  auth.searchParams.set("redirect_uri",redirectUri);
+  auth.searchParams.set("state",state);
+  return NextResponse.redirect(auth);
+ }
  const auth=new URL(cfg.authorizeUrl);
  auth.searchParams.set("client_id",cfg.clientId);
  auth.searchParams.set("redirect_uri",redirectUri);

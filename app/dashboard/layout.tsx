@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 
 const primaryNav = [
   { href: "/dashboard", label: "Vue d’ensemble", icon: LayoutDashboard },
+  { href: "/dashboard/analyses", label: "Vue des performances", icon: ChartNoAxesCombined },
   { href: "/dashboard/planification", label: "Planification", icon: CalendarDays },
-  { href: "/dashboard/analyses", label: "Analyses", icon: ChartNoAxesCombined },
   { href: "/dashboard/inbox", label: "Boîte de réception", icon: Inbox },
   { href: "/dashboard/rapports", label: "Rapports", icon: FileText },
   { href: "/dashboard/liens", label: "Liens intelligents", icon: Link2 },
@@ -20,11 +20,11 @@ const primaryNav = [
 ];
 
 const accountNav = [
-  { href: "/dashboard/reseaux-sociaux", label: "Comptes sociaux", icon: Users },
-  { href: "/dashboard/integrations", label: "Intégrations", icon: PlugZap },
-  { href: "/dashboard/saas", label: "Sites et applications", icon: BarChart3 },
-  { href: "/dashboard/boutiques", label: "Boutiques", icon: Store },
-  { href: "/dashboard/produits-numeriques", label: "Produits numériques", icon: Package }
+  { href: "/dashboard/reseaux-sociaux", label: "Réseaux sociaux", icon: Users },
+  { href: "/dashboard/boutiques", label: "Boutiques et ventes", icon: Store },
+  { href: "/dashboard/produits-numeriques", label: "Produits numériques", icon: Package },
+  { href: "/dashboard/saas", label: "Mes sites et SaaS", icon: BarChart3 },
+  { href: "/dashboard/integrations", label: "Catalogue de connexions", icon: PlugZap }
 ];
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -48,24 +48,24 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <small>SOCIAL BUSINESS</small>
         </Link>
 
-        <div className="workspace-label">PILOTAGE</div>
+        <div className="workspace-label">PILOTAGE & PERFORMANCES</div>
         <nav className="sidebar-nav" aria-label="Navigation principale">
           {primaryNav.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="side-muted">
-              <Icon size={17} />{label}
+              <Icon size={21} strokeWidth={1.9} />{label}
             </Link>
           ))}
         </nav>
 
-        <div className="workspace-label sidebar-section-label">VOS COMPTES ET OUTILS</div>
+        <div className="workspace-label sidebar-section-label">VOTRE ÉCOSYSTÈME</div>
         <nav className="sidebar-nav sidebar-secondary" aria-label="Comptes et outils">
           {accountNav.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="side-muted">
-              <Icon size={17} />{label}
+              <Icon size={21} strokeWidth={1.9} />{label}
             </Link>
           ))}
           <details className="dev-nav">
-            <summary><Code2 size={17} />Développement <span>⌄</span></summary>
+            <summary><Code2 size={20} strokeWidth={1.9} />Développement <span>⌄</span></summary>
             <div className="dev-subnav">
               <Link href="/dashboard/developpement/documentation"><Code2 size={15} />Documentation</Link>
               <Link href="/dashboard/developpement/api"><Code2 size={15} />API</Link>
@@ -102,7 +102,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </span>
               <b>ZENIT</b>
             </Link>
-            <p>Planifiez vos contenus, comprenez vos résultats et développez votre présence numérique depuis un seul espace.</p>
+            <p>Suivez vos réseaux, vos ventes et vos applications métier depuis un seul espace de pilotage.</p>
             <div className="zenit-footer-links">
               <Link href="/dashboard/planification">Planification</Link>
               <Link href="/dashboard/reseaux-sociaux">Comptes sociaux</Link>
