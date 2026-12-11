@@ -18,7 +18,7 @@ export async function GET(request: Request) {
 
   const membership = memberships?.[0];
   if (membershipError || !membership || !["owner", "admin"].includes(membership.role)) {
-    return NextResponse.redirect(new URL("/dashboard/integrations?chariow_oauth_error=permission", request.url));
+    return NextResponse.redirect(new URL("/dashboard?chariow_oauth_error=permission", request.url));
   }
 
   try {
@@ -33,6 +33,6 @@ export async function GET(request: Request) {
     return NextResponse.redirect(authorization.authorizationUrl);
   } catch (error) {
     console.error("[ZENIT Chariow MCP OAuth start]", error);
-    return NextResponse.redirect(new URL("/dashboard/integrations?chariow_oauth_error=setup", request.url));
+    return NextResponse.redirect(new URL("/dashboard?chariow_oauth_error=setup", request.url));
   }
 }
