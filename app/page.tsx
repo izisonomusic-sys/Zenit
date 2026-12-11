@@ -1,15 +1,147 @@
 import Link from "next/link";
-import { ArrowUpRight,Activity,Layers3,Orbit,Sparkles,Workflow,ChartNoAxesCombined,ShieldCheck } from "lucide-react";
-const features=[{icon:Layers3,title:"Un seul espace",text:"Rassemblez sites, applications, boutiques et campagnes dans une vue cohérente."},{icon:Activity,title:"Des signaux fiables",text:"Suivez les événements, les parcours et les indicateurs qui comptent vraiment."},{icon:Sparkles,title:"Une IA utile",text:"Transformez les tendances en explications et en prochaines actions."}];
-export default function Home(){return <main>
-<nav className="nav wrap"><Link href="/" className="brand"><span className="brand-mark">Z</span> ZENIT</Link><div className="nav-links"><a href="#plateforme">Plateforme</a><a href="#methode">Méthode</a><a href="#intelligence">IA</a></div><div className="nav-actions"><Link className="nav-login" href="/login">Connexion</Link><Link className="button small" href="/signup">Commencer gratuitement <ArrowUpRight size={15}/></Link></div></nav>
-<section className="hero wrap"><div className="hero-copy"><div className="eyebrow"><i className="pulse"/> LE POSTE DE PILOTAGE DE VOTRE ACTIVITÉ NUMÉRIQUE</div><h1>Voyez plus clair.<br/><span>Décidez plus vite.</span></h1><p className="lead">Vos données numériques sont partout. ZENIT les rassemble pour vous aider à comprendre ce qui fonctionne, ce qui bloque et ce qui mérite votre attention.</p><div className="hero-actions"><Link className="button" href="/signup">Commencer gratuitement <ArrowUpRight size={17}/></Link><a className="text-link" href="#plateforme">Découvrir la plateforme ↓</a></div><div className="proof"><span><ShieldCheck size={15}/> Vos données restent sous votre contrôle</span><span>Conçu pour les équipes ambitieuses</span></div></div>
-<div className="visual"><div className="orbit o1"/><div className="orbit o2"/><div className="orbit o3"/><div className="core"><b>Z</b><small>CONTROL HORIZON</small></div><div className="signal s1">TRAFIC <b>+ ANALYSE</b></div><div className="signal s2">PRODUIT <b>LIVE</b></div><div className="signal s3">CONVERSION <b>MESURÉE</b></div><div className="visual-caption">ONE VIEW. BETTER DECISIONS.</div></div><div className="hero-bottom"><span>01 / UNE VISION UNIFIÉE</span><span>CONNECTER · COMPRENDRE · AGIR</span></div></section>
-<div className="ticker"><span>WEBSITES　 ·　 APPLICATIONS　 ·　 COMMERCE　 ·　 MARKETING　 ·　 PRODUCT ANALYTICS　 ·　 WEBSITES　 ·　 APPLICATIONS　 ·　 COMMERCE</span></div>
-<section id="plateforme" className="section wrap"><div className="section-head"><div><div className="eyebrow">LA PLATEFORME</div><h2>Tout se passe.<br/><span>Quelque part.</span></h2></div><p>ZENIT crée le lien entre vos outils et vos résultats. Une lecture centrale, sans remplacer les plateformes que vous utilisez déjà.</p></div><div className="features">{features.map((f,i)=><article className="feature" key={f.title}><div className="feature-top"><f.icon/><span>0{i+1}</span></div><h3>{f.title}</h3><p>{f.text}</p><i/></article>)}</div></section>
-<section id="methode" className="method"><div className="wrap method-inner"><div><div className="eyebrow">UNE MÉTHODE SIMPLE</div><h2>De la donnée<br/>à la décision.</h2><p>Connectez vos sources, centralisez les événements utiles, puis explorez vos performances dans un espace pensé pour la compréhension.</p><Link className="button dark-button" href="/signup">Commencer gratuitement <ArrowUpRight size={17}/></Link></div><div className="steps"><div><b>01</b><section><h3>Connecter</h3><p>API, SDK JavaScript, événements et webhooks.</p></section><Workflow/></div><div><b>02</b><section><h3>Centraliser</h3><p>Un modèle de données commun à vos produits.</p></section><Orbit/></div><div><b>03</b><section><h3>Comprendre</h3><p>Indicateurs, tendances et analyses assistées par IA.</p></section><ChartNoAxesCombined/></div></div></div></section>
-<section id="intelligence" className="section wrap intelligence"><div className="ai-orb"><div><Sparkles size={34}/><small>ZENIT AI</small></div></div><div><div className="eyebrow">INTELLIGENCE CONTEXTUELLE</div><h2>Moins de bruit.<br/><span>Plus de sens.</span></h2><p>L’IA de ZENIT est conçue pour expliquer les variations, mettre en évidence les signaux importants et proposer des pistes d’action à partir des données réellement connectées.</p><small>Pas de chiffres inventés. Pas de recommandations déconnectées de vos données.</small></div></section>
-<section className="capabilities wrap"><div className="capabilities-heading"><div><div className="eyebrow">UN CENTRE POUR TOUTE VOTRE ACTIVITÉ</div><h2>Une seule lecture.<br/><span>Plusieurs leviers.</span></h2></div><p>Du premier visiteur à la performance de vos produits, gardez le contexte sans multiplier les tableaux de bord.</p></div><div className="capability-grid"><article className="capability-card capability-wide"><div className="capability-meta"><span>01 / PROJETS</span><Layers3/></div><h3>Vos produits, réunis.</h3><p>Sites web, applications, SaaS et plateformes e-commerce dans un portefeuille organisé.</p><div className="mini-projects"><span><i/> Site principal <b>Site web</b></span><span><i/> Application mobile <b>Mobile</b></span><span><i/> Boutique en ligne <b>Commerce</b></span></div></article><article className="capability-card"><div className="capability-meta"><span>02 / DONNÉES</span><Activity/></div><h3>Les bons signaux.</h3><p>Événements, conversions et tendances pour comprendre les évolutions de votre activité.</p><div className="sparkline"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div></article><article className="capability-card"><div className="capability-meta"><span>03 / CONNEXIONS</span><Workflow/></div><h3>Vos outils communiquent.</h3><p>SDK JavaScript, API REST et webhooks, puis des connecteurs dédiés au fil du produit.</p><div className="connector-chips"><span>SDK</span><span>REST API</span><span>WEBHOOK</span></div></article><article className="capability-card capability-wide capability-ai"><div className="capability-meta"><span>04 / INTELLIGENCE</span><Sparkles/></div><h3>Comprendre avant d’agir.</h3><p>Des analyses assistées par IA qui s’appuient sur les données réellement reçues, avec des pistes d’action compréhensibles.</p><div className="ai-insight"><Sparkles size={16}/><span>Signal détecté</span><b>Une variation mérite votre attention.</b><small>Analyse fondée sur vos événements connectés.</small></div></article></div></section>
-<section className="wrap closing"><div><div className="eyebrow">VOTRE VISION COMMENCE ICI</div><h2>Reprenez le contrôle<br/>de votre croissance.</h2><p>Créez votre espace ZENIT et commencez à réunir vos données au même endroit.</p><Link className="button" href="/signup">Créer mon compte <ArrowUpRight size={17}/></Link></div></section>
-<footer className="public-footer"><div className="public-footer-inner wrap"><div className="public-footer-main"><div className="public-footer-brand"><Link href="/" className="brand"><span className="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 10h22L11 30h20" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><circle cx="31" cy="10" r="3" fill="currentColor"/><circle cx="9" cy="30" r="3" fill="currentColor"/></svg></span> ZENIT</Link><p>La vision claire de vos applications, de vos données et de votre croissance.</p><span className="public-footer-tag">CONNECTER · COMPRENDRE · AGIR</span></div><div className="public-footer-column"><b>PLATEFORME</b><a href="#plateforme">Fonctionnalités</a><a href="#methode">Comment ça marche</a><a href="#intelligence">ZENIT AI</a></div><div className="public-footer-column"><b>ACCÈS</b><Link href="/login">Connexion</Link><Link href="/signup">Créer un compte</Link><Link href="/dashboard">Espace privé</Link></div><div className="public-footer-cta"><span>PRÊT À CENTRALISER VOS DONNÉES ?</span><h3>Votre activité,<br/>enfin réunie.</h3><Link className="button small" href="/signup">Commencer gratuitement <ArrowUpRight size={15}/></Link></div></div><div className="public-footer-bottom"><span>© {new Date().getFullYear()} ZENIT. Tous droits réservés.</span><span><a href="mailto:hello@zenit.app">Contact : hello@zenit.app</a></span><span><ShieldCheck size={13}/> Vos données restent sous votre contrôle</span></div></div></footer>
-</main>;}
+import {
+  Activity, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined,
+  FileBarChart, Inbox, Link2, Megaphone, MessageCircle, ShieldCheck,
+  Sparkles, Users, Workflow
+} from "lucide-react";
+
+const features = [
+  { icon: CalendarDays, number: "01", title: "Planification", text: "Préparez vos publications, organisez votre calendrier et gardez une vue claire sur les contenus à venir." },
+  { icon: ChartNoAxesCombined, number: "02", title: "Analyses", text: "Suivez l'évolution de votre audience, la portée de vos contenus et les interactions qui comptent." },
+  { icon: Inbox, number: "03", title: "Boîte de réception", text: "Retrouvez progressivement vos conversations et commentaires dans un espace de travail unique." },
+  { icon: FileBarChart, number: "04", title: "Rapports", text: "Transformez vos indicateurs en bilans simples à lire et faciles à partager avec vos clients." },
+  { icon: Link2, number: "05", title: "Liens intelligents", text: "Rassemblez vos pages, produits, boutiques et contacts sur une page de liens à votre image." },
+  { icon: Megaphone, number: "06", title: "Publicités", text: "Gardez une vue d'ensemble sur vos campagnes, vos dépenses et les résultats obtenus." }
+];
+
+export default function Home() {
+  return (
+    <main className="landing-page">
+      <nav className="site-nav">
+        <Link href="/" className="brand">
+          <span className="brand-mark"><b>Z</b></span>
+          <span>ZENIT</span>
+          <small>SOCIAL BUSINESS</small>
+        </Link>
+        <div className="site-nav-links">
+          <a href="#plateforme">Plateforme</a>
+          <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#afrique">Pour l'Afrique de l'Ouest</a>
+        </div>
+        <div className="site-nav-actions">
+          <Link href="/login" className="site-login">Se connecter</Link>
+          <Link href="/signup" className="button">Créer mon espace <ArrowUpRight size={15} /></Link>
+        </div>
+      </nav>
+
+      <section className="landing-hero" id="plateforme">
+        <div className="landing-hero-copy">
+          <span className="landing-eyebrow"><i /> LE POSTE DE PILOTAGE DE VOTRE PRÉSENCE NUMÉRIQUE</span>
+          <h1>Votre présence sociale.<br /><em>Une vision plus claire.</em></h1>
+          <p>Planifiez vos contenus, suivez vos performances et organisez votre relation avec votre audience depuis un seul espace. Zenit accompagne les entrepreneurs, les marques, les créateurs et les agences.</p>
+          <div className="landing-hero-actions">
+            <Link href="/signup" className="button">Commencer avec Zenit <ArrowUpRight size={17} /></Link>
+            <a href="#fonctionnalites" className="landing-text-link">Découvrir les outils <ArrowRight size={15} /></a>
+          </div>
+          <div className="landing-trust"><span><ShieldCheck size={15} /> Un espace organisé par activité</span><span><Users size={15} /> Solo, équipe ou agence</span></div>
+        </div>
+
+        <div className="landing-product-preview">
+          <div className="preview-window">
+            <div className="preview-topbar"><span className="preview-brand"><i /> ZENIT</span><span>Mon espace <b>⌄</b></span><span className="preview-avatar">A</span></div>
+            <div className="preview-content">
+              <div className="preview-heading"><span>VUE D'ENSEMBLE</span><b>Votre semaine</b></div>
+              <div className="preview-kpis">
+                <div><small>Comptes sociaux</small><b>—</b><i>À connecter</i></div>
+                <div><small>Contenus prévus</small><b>—</b><i>Votre calendrier</i></div>
+                <div><small>Interactions</small><b>—</b><i>Données à collecter</i></div>
+              </div>
+              <div className="preview-calendar-head"><b>Planning éditorial</b><span>Cette semaine</span></div>
+              <div className="preview-calendar">
+                <div><small>LUN.</small><i className="preview-post blue"><InstagramMark /> Post Instagram</i></div>
+                <div><small>MAR.</small><i className="preview-post teal"><MessageCircle size={11} /> Répondre aux clients</i></div>
+                <div><small>MER.</small><i className="preview-post violet"><CalendarDays size={11} /> Préparer une vidéo</i></div>
+                <div><small>JEU.</small><i className="preview-post blue"><InstagramMark /> Annonce produit</i></div>
+                <div><small>VEN.</small><i className="preview-post teal"><FileBarChart size={11} /> Bilan de la semaine</i></div>
+              </div>
+            </div>
+            <div className="preview-foot"><span><i /> Aperçu illustratif</span><span>CONNECTER · PLANIFIER · COMPRENDRE</span></div>
+          </div>
+          <div className="landing-float float-top"><Sparkles size={15} /><span>Un espace pour vos idées</span></div>
+          <div className="landing-float float-bottom"><Activity size={15} /><span>Des données lisibles, pas inventées</span></div>
+        </div>
+      </section>
+
+      <section className="landing-strip">
+        <span>UN ESPACE POUR VOS RÉSEAUX</span>
+        <b>INSTAGRAM</b><b>FACEBOOK</b><b>TIKTOK</b><b>YOUTUBE</b><b>LINKEDIN</b><b>ET PLUS ENCORE</b>
+      </section>
+
+      <section className="landing-features" id="fonctionnalites">
+        <div className="landing-section-heading">
+          <div><span className="landing-eyebrow">LES OUTILS ESSENTIELS</span><h2>Tout votre travail social.<br /><em>Dans un seul espace.</em></h2></div>
+          <p>Moins de changements d'applications. Plus de visibilité sur ce que vous préparez, publiez et améliorez.</p>
+        </div>
+        <div className="landing-feature-grid">
+          {features.map((feature) => {
+            const Icon = feature.icon;
+            return <article className="landing-feature-card" key={feature.number}>
+              <div className="landing-feature-top"><span><Icon size={19} /></span><small>{feature.number}</small></div>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+              <i />
+            </article>;
+          })}
+        </div>
+      </section>
+
+      <section className="landing-workflow">
+        <div className="landing-workflow-copy">
+          <span className="landing-eyebrow">UN PARCOURS SIMPLE</span>
+          <h2>De l'idée<br />à l'action.</h2>
+          <p>Zenit est conçu pour vous aider à garder le fil de votre communication. Commencez par vos comptes, préparez votre calendrier et apprenez à partir des résultats que les plateformes rendent disponibles.</p>
+          <Link href="/signup" className="button">Créer mon espace <ArrowUpRight size={16} /></Link>
+        </div>
+        <div className="landing-steps">
+          <article><b>01</b><div><h3>Connecter</h3><p>Reliez vos profils et vos outils lorsque les accès officiels sont disponibles.</p></div><Users /></article>
+          <article><b>02</b><div><h3>Planifier</h3><p>Préparez les textes, les visuels et les dates de vos prochains contenus.</p></div><CalendarDays /></article>
+          <article><b>03</b><div><h3>Comprendre</h3><p>Consultez les données reçues et identifiez les contenus à améliorer.</p></div><ChartNoAxesCombined /></article>
+        </div>
+      </section>
+
+      <section className="landing-africa" id="afrique">
+        <div className="landing-africa-copy">
+          <span className="landing-eyebrow">PENSÉ POUR LES ACTIVITÉS DE LA RÉGION</span>
+          <h2>Des outils globaux.<br /><em>Une approche locale.</em></h2>
+          <p>Que vous soyez commerçant à Lomé, créatrice à Abidjan, entrepreneur à Cotonou ou agence à Dakar, votre présence numérique mérite un espace clair et accessible.</p>
+        </div>
+        <div className="landing-africa-points">
+          <div><b>01</b><span>Fuseaux horaires ouest-africains et calendrier adapté à votre organisation.</span></div>
+          <div><b>02</b><span>Une expérience conçue pour les indépendants, les équipes et les petites entreprises.</span></div>
+          <div><b>03</b><span>Une place pour les boutiques, les produits digitaux et les contacts commerciaux.</span></div>
+        </div>
+      </section>
+
+      <section className="landing-cta">
+        <span className="landing-eyebrow">VOTRE PRÉSENCE NUMÉRIQUE COMMENCE ICI</span>
+        <h2>Organisez vos contenus.<br /><em>Gardez le cap.</em></h2>
+        <p>Créez votre espace Zenit et commencez à organiser votre communication.</p>
+        <Link href="/signup" className="button">Créer mon espace <ArrowUpRight size={16} /></Link>
+      </section>
+
+      <footer className="landing-footer">
+        <div className="landing-footer-main">
+          <div><Link href="/" className="brand"><span className="brand-mark"><b>Z</b></span> ZENIT</Link><p>Le poste de pilotage de votre présence numérique.</p></div>
+          <div><b>PLATEFORME</b><a href="#fonctionnalites">Fonctionnalités</a><a href="#afrique">Notre approche</a></div>
+          <div><b>ACCÈS</b><Link href="/login">Se connecter</Link><Link href="/signup">Créer un espace</Link></div>
+          <div><b>ESPACE CLIENT</b><Link href="/dashboard">Ouvrir Zenit <ArrowUpRight size={13} /></Link></div>
+        </div>
+        <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} ZENIT. Tous droits réservés.</span><span><ShieldCheck size={13} /> Données organisées par espace de travail</span></div>
+      </footer>
+    </main>
+  );
+}
+
+function InstagramMark() {
+  return <span className="preview-instagram-mark">◎</span>;
+}

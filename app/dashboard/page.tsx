@@ -1,49 +1,177 @@
 import Link from "next/link";
-import {redirect} from "next/navigation";
-import {ArrowUpRight,Blocks,ChartNoAxesCombined,Globe2,Package,Store} from "lucide-react";
-import {createClient} from "@/lib/supabase/server";
-export const dynamic="force-dynamic";
-const fmt=(n:number)=>new Intl.NumberFormat("fr-FR").format(n);
-const platformLabel:Record<string,string>={website:"Site web",web_app:"Application web",mobile_app:"Application mobile",saas:"SaaS",ecommerce:"Boutique en ligne",other:"Produit numérique"};
-const brand:Record<string,{name:string;logo:string}>={instagram:{name:"Instagram",logo:"https://cdn.simpleicons.org/instagram/E4405F"},facebook:{name:"Facebook",logo:"https://cdn.simpleicons.org/facebook/1877F2"},tiktok:{name:"TikTok",logo:"https://cdn.simpleicons.org/tiktok/000000"},youtube:{name:"YouTube",logo:"https://cdn.simpleicons.org/youtube/FF0033"},linkedin:{name:"LinkedIn",logo:"https://cdn.simpleicons.org/linkedin/0A66C2"},x:{name:"X",logo:"https://cdn.simpleicons.org/x/000000"},shopify:{name:"Shopify",logo:"https://cdn.simpleicons.org/shopify/7AB55C"},woocommerce:{name:"WooCommerce",logo:"https://cdn.simpleicons.org/woocommerce/96588A"},chariow:{name:"Chariow",logo:""},maketou:{name:"Maketou",logo:""}};
-const socialIds=["instagram","facebook","tiktok","youtube","linkedin","x","meta_ads"];
-const shopIds=["shopify","woocommerce","chariow","maketou"];
-const digitalIds:string[]=[];
-function Item({name,detail,logo,href,connected=true}:{name:string;detail:string;logo:string;href:string;connected?:boolean}){return <div className="ecosystem-item"><span className="ecosystem-logo">{logo?<img src={logo} alt=""/>:<b>{name.slice(0,1).toUpperCase()}</b>}</span><span className="ecosystem-item-copy"><b>{name}</b><small><span className={connected?"ecosystem-item-connected":"integration-pending"}>{connected?"Déjà connecté":"En attente de données"}</span> · {detail}</small></span><Link href={href} aria-label={"Voir "+name}><ArrowUpRight size={15}/></Link></div>}
-export default async function DashboardPage(){
- const s=await createClient();const{data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
- const{data:memberships}=await s.from("workspace_members").select("workspace_id,workspaces(name)").eq("user_id",user.id).limit(1);
- if(!memberships?.length){const full=String(user.user_metadata?.full_name||"").trim();const base=(full||String(user.email||"Mon espace").split("@")[0]).slice(0,60);const slug=base.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,42)+"-"+crypto.randomUUID().slice(0,6);const{error}=await s.from("workspaces").insert({name:base||"Mon espace",slug,created_by:user.id});if(error)return <main className="dashboard-main"><div className="form-message">Impossible d'initialiser votre espace. Rechargez la page ou contactez le support.</div></main>;redirect("/dashboard");}
- const workspaceId=memberships[0].workspace_id;const workspace=Array.isArray(memberships[0].workspaces)?memberships[0].workspaces[0]:memberships[0].workspaces;
- const since=new Date(Date.now()-30*86400000).toISOString();
- const [pr,sr,cr,er,ec]=await Promise.all([
-  s.from("tracked_projects").select("id,name,platform,website_url,is_active").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(300),
-  s.from("data_sources").select("id,name,source,status,project_id,last_synced_at").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(500),
-  s.from("integration_connections").select("id,provider,display_name,status,project_id,last_synced_at").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(500),
-  s.from("events").select("project_id,event_time").eq("workspace_id",workspaceId).gte("event_time",since).limit(5000),
-  s.from("events").select("id",{count:"exact",head:true}).eq("workspace_id",workspaceId).gte("event_time",since)
- ]);
- const projects=pr.data||[],sources=sr.data||[],connections=cr.data||[],events=er.data||[];
- const projectIds=new Set<string>();for(const x of sources)if(x.project_id&&x.status==="connected")projectIds.add(x.project_id);for(const x of connections)if(x.project_id&&x.status==="connected")projectIds.add(x.project_id);for(const x of events)if(x.project_id)projectIds.add(x.project_id);
- const apps=projects.filter(p=>p.is_active&&["website","web_app","mobile_app","saas"].includes(p.platform));const connectedApps=apps.filter(p=>projectIds.has(p.id));
- const social=new Map<string,{name:string;detail:string;logo:string;href:string}>();const shops=new Map<string,{name:string;detail:string;logo:string;href:string}>();const digital=new Map<string,{name:string;detail:string;logo:string;href:string}>();
- const add=(map:Map<string,any>,key:string,name:string,detail:string,href:string)=>{const b=brand[key];map.set(key+":"+name,{name,detail,logo:b?.logo||"",href});};
- for(const x of sources.filter(v=>v.status==="connected")){const id=String(x.source);if(socialIds.includes(id))add(social,id,x.name||brand[id]?.name||id,"Réseau connecté","/dashboard/reseaux-sociaux");if(shopIds.includes(id))add(shops,id,x.name||brand[id].name,"Boutique connectée","/dashboard/boutiques");if(digitalIds.includes(id))add(digital,id,x.name||brand[id].name,"Plateforme numérique connectée","/dashboard/produits-numeriques");}
- for(const x of connections.filter(v=>v.status==="connected")){const id=String(x.provider);if(socialIds.includes(id))add(social,id,x.display_name||brand[id]?.name||id,"Compte autorisé","/dashboard/reseaux-sociaux");if(shopIds.includes(id))add(shops,id,x.display_name||brand[id].name,"Boutique autorisée","/dashboard/boutiques");if(digitalIds.includes(id))add(digital,id,x.display_name||brand[id].name,"Plateforme autorisée","/dashboard/produits-numeriques");}
- const ecommerce=projects.filter(p=>p.is_active&&p.platform==="ecommerce");for(const p of ecommerce)add(shops,"custom",p.name,"Boutique enregistrée","/dashboard/boutiques");
- const productRows=projects.filter(p=>p.is_active&&p.platform==="other");for(const p of productRows)add(digital,"product",p.name,"Produit numérique enregistré","/dashboard/produits-numeriques");
- const fmtDate=(v:string|null)=>v?new Date(v).toLocaleDateString("fr-FR"):"Connexion active";
- const sections=[
-  {id:"apps",title:"Applications",desc:"Sites web, applications mobiles et logiciels",count:connectedApps.length,icon:Blocks,href:"/dashboard/saas",items:apps.map(p=>({name:p.name,detail:platformLabel[p.platform]||"Application",logo:p.website_url?(()=>{try{return "https://www.google.com/s2/favicons?domain="+new URL(p.website_url).hostname+"&sz=64"}catch{return ""}})():"",href:"/dashboard/saas/"+p.id,connected:projectIds.has(p.id)})),empty:"Importez une application pour suivre ses performances."},
-  {id:"social",title:"Réseaux sociaux",desc:"Comptes sociaux et statistiques de contenu",count:social.size,icon:ChartNoAxesCombined,href:"/dashboard/reseaux-sociaux",items:[...social.values()],empty:"Connectez Instagram, Facebook, TikTok, YouTube et vos autres réseaux."},
-  {id:"shops",title:"Boutiques",desc:"Vos boutiques e-commerce connectées",count:shops.size,icon:Store,href:"/dashboard/boutiques",items:[...shops.values()],empty:"Connectez une boutique pour centraliser ses commandes."},
-  {id:"digital",title:"Produits digitaux",desc:"Formations, ebooks, fichiers et plateformes de vente",count:digital.size,icon:Package,href:"/dashboard/produits-numeriques",items:[...digital.values()],empty:"Vos plateformes de produits digitaux et produits suivis apparaîtront ici."}
- ];
- return <main className="dashboard-main">
-  <header className="dashboard-header"><div><div className="eyebrow">ZENIT / CENTRE DE PILOTAGE</div><h1>Vue d’ensemble.</h1><p>Bienvenue{user.user_metadata?.full_name?", "+String(user.user_metadata.full_name).split(" ")[0]:""} · {workspace?.name||"Mon espace"}</p></div><span className="status-pill"><i/> Espace actif</span></header>
-  <section className="ecosystem-welcome"><div><span className="eyebrow">VOTRE ÉCOSYSTÈME NUMÉRIQUE</span><h2>Toutes vos connexions.<br/><em>Un seul espace.</em></h2><p>Consultez les applications, réseaux, boutiques et produits numériques déjà reliés à ZENIT. Chaque élément ouvre sa fiche de suivi.</p></div><div className="ecosystem-total"><span>Connexions actives</span><b>{fmt(sections.reduce((n,x)=>n+x.count,0))}</b><small>{fmt(ec.count||0)} événements ces 30 derniers jours</small></div></section>
-  <section className="ecosystem-grid">{sections.map(section=>{const Icon=section.icon;return <article className="ecosystem-card" key={section.id}><div className="ecosystem-card-head"><span className="ecosystem-card-icon"><Icon size={19}/></span><span className="ecosystem-count">{fmt(section.count)}</span></div><h2>{section.title}</h2><p>{section.desc}</p><div className="ecosystem-items">{section.items.length?section.items.map((item,i)=><Item key={section.id+":"+i} {...item}/>):<div className="ecosystem-empty">{section.empty}</div>}</div><Link className="ecosystem-more" href={section.href}>Voir plus <ArrowUpRight size={15}/></Link></article>})}</section>
+import { redirect } from "next/navigation";
+import {
+  ArrowRight, CalendarDays, ChartNoAxesCombined, CirclePlus, Clock3,
+  FileText, Instagram, MessageCircle, Send, Users, Youtube
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 
-  <footer className="dashboard-foot">ZENIT · CONNEXIONS ET DONNÉES DE VOTRE ESPACE · {workspace?.name||"ESPACE ACTIF"}</footer>
- </main>;
+export const dynamic = "force-dynamic";
+
+const number = (value: number) => new Intl.NumberFormat("fr-FR").format(value);
+const platformNames: Record<string, string> = {
+  instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok",
+  youtube: "YouTube", linkedin: "LinkedIn", x: "X",
+  meta_ads: "Meta Ads", ga4: "Google Analytics 4"
+};
+
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: memberships } = await supabase
+    .from("workspace_members")
+    .select("workspace_id,workspaces(name)")
+    .eq("user_id", user.id)
+    .limit(1);
+
+  if (!memberships?.length) {
+    const full = String(user.user_metadata?.full_name || "").trim();
+    const base = (full || String(user.email || "Mon espace").split("@")[0]).slice(0, 60);
+    const slug = base.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 42)
+      + "-" + crypto.randomUUID().slice(0, 6);
+    const { error } = await supabase.from("workspaces").insert({
+      name: base || "Mon espace", slug, created_by: user.id
+    });
+    if (error) {
+      return <main className="dashboard-main"><div className="form-message">Impossible d'initialiser votre espace. Rechargez la page ou contactez le support.</div></main>;
+    }
+    redirect("/dashboard");
+  }
+
+  const workspaceId = memberships[0].workspace_id;
+  const workspace = Array.isArray(memberships[0].workspaces)
+    ? memberships[0].workspaces[0]
+    : memberships[0].workspaces;
+
+  const [connectionsResult, postsResult] = await Promise.all([
+    supabase.from("integration_connections")
+      .select("id,provider,display_name,status,last_synced_at")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("social_posts")
+      .select("id,title,caption,platforms,status,scheduled_at,timezone,created_at")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: false })
+      .limit(300)
+  ]);
+
+  const connections = connectionsResult.data || [];
+  const posts = postsResult.data || [];
+  const connected = connections.filter((item) => item.status === "connected");
+  const scheduled = posts.filter((item) => item.status === "scheduled");
+  const drafts = posts.filter((item) => item.status === "draft");
+  const published = posts.filter((item) => item.status === "published");
+  const upcoming = scheduled.slice().sort((a, b) =>
+    String(a.scheduled_at || "").localeCompare(String(b.scheduled_at || ""))
+  ).slice(0, 5);
+
+  const welcomeName = user.user_metadata?.full_name
+    ? String(user.user_metadata.full_name).split(" ")[0]
+    : "Bienvenue";
+
+  return (
+    <main className="dashboard-main zenit-home">
+      <header className="dashboard-header">
+        <div>
+          <div className="eyebrow">ZENIT / ESPACE DE PILOTAGE</div>
+          <h1>{welcomeName === "Bienvenue" ? "Votre espace." : "Bonjour " + welcomeName + "."}</h1>
+          <p>{workspace?.name || "Votre espace de travail"} · Gérez votre présence numérique depuis un seul endroit.</p>
+        </div>
+        <span className="status-pill"><i /> Espace actif</span>
+      </header>
+
+      <section className="home-welcome">
+        <div className="home-welcome-copy">
+          <span className="home-kicker">VOTRE STUDIO DE GESTION SOCIAL</span>
+          <h2>Vos réseaux.<br /><em>Votre stratégie.</em></h2>
+          <p>Préparez vos contenus, organisez vos publications et suivez les signaux importants de votre activité sans passer d'une application à l'autre.</p>
+          <div className="home-actions">
+            <Link href="/dashboard/planification" className="button">Ouvrir le planning <ArrowRight size={16} /></Link>
+            <Link href="/dashboard/reseaux-sociaux" className="home-secondary-link">Connecter mes comptes</Link>
+          </div>
+        </div>
+        <div className="home-welcome-art" aria-label="Aperçu de la planification">
+          <div className="home-art-top"><span>VOTRE SEMAINE</span><span>APERÇU</span></div>
+          <div className="home-art-days"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span></div>
+          <div className="home-art-lines">
+            <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+          </div>
+          <div className="home-art-post post-one"><Instagram size={13} /> Idée de publication</div>
+          <div className="home-art-post post-two"><Youtube size={13} /> Vidéo de la semaine</div>
+          <div className="home-art-post post-three"><MessageCircle size={13} /> Répondre aux clients</div>
+        </div>
+      </section>
+
+      <section className="home-kpis">
+        <article><span><Users size={16} /> Comptes connectés</span><b>{number(connected.length)}</b><small>Autorisations actives dans Zenit</small></article>
+        <article><span><CalendarDays size={16} /> Publications programmées</span><b>{number(scheduled.length)}</b><small>Contenus enregistrés dans le planning</small></article>
+        <article><span><FileText size={16} /> Brouillons</span><b>{number(drafts.length)}</b><small>Idées et contenus à finaliser</small></article>
+        <article><span><ChartNoAxesCombined size={16} /> Publications publiées</span><b>{number(published.length)}</b><small>Contenus marqués comme publiés</small></article>
+      </section>
+
+      <section className="home-main-grid">
+        <article className="home-panel home-upcoming">
+          <div className="home-panel-heading">
+            <div><span className="eyebrow">VOTRE CALENDRIER</span><h2>À venir</h2></div>
+            <Link href="/dashboard/planification">Tout voir <ArrowRight size={14} /></Link>
+          </div>
+          {upcoming.length === 0 ? (
+            <div className="home-empty">
+              <CalendarDays size={24} />
+              <b>Votre calendrier est encore vide</b>
+              <p>Ajoutez votre première publication pour organiser les prochains jours.</p>
+              <Link href="/dashboard/planification" className="button"><CirclePlus size={15} /> Créer un contenu</Link>
+            </div>
+          ) : (
+            <div className="home-upcoming-list">
+              {upcoming.map((post) => (
+                <div className="home-upcoming-row" key={post.id}>
+                  <div className="home-date-mark">
+                    <b>{post.scheduled_at ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", timeZone: post.timezone || "Africa/Lome" }).format(new Date(post.scheduled_at)) : "—"}</b>
+                    <small>{post.scheduled_at ? new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: post.timezone || "Africa/Lome" }).format(new Date(post.scheduled_at)) : ""}</small>
+                  </div>
+                  <div className="home-upcoming-copy"><b>{post.title}</b><small>{(post.platforms || []).map((id: string) => platformNames[id] || id).join(" · ")}</small></div>
+                  <span className="home-post-time"><Clock3 size={13} />{post.scheduled_at ? new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: post.timezone || "Africa/Lome" }).format(new Date(post.scheduled_at)) : ""}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </article>
+
+        <article className="home-panel home-connect-panel">
+          <div className="home-panel-heading"><div><span className="eyebrow">VOS RÉSEAUX</span><h2>Comptes et connexions</h2></div><Link href="/dashboard/reseaux-sociaux">Gérer <ArrowRight size={14} /></Link></div>
+          {connected.length === 0 ? (
+            <div className="home-empty compact">
+              <Users size={23} />
+              <b>Aucun compte relié pour le moment</b>
+              <p>Connectez vos profils professionnels pour préparer la collecte de vos statistiques.</p>
+              <Link href="/dashboard/reseaux-sociaux" className="home-outline-button">Voir les réseaux disponibles <ArrowRight size={14} /></Link>
+            </div>
+          ) : (
+            <div className="home-connected-list">
+              {connected.map((item) => (
+                <div key={item.id}><span className="home-connection-icon">{String(item.provider).slice(0, 1).toUpperCase()}</span><b>{item.display_name}</b><small>{platformNames[item.provider] || item.provider}</small><i>Connecté</i></div>
+              ))}
+            </div>
+          )}
+        </article>
+      </section>
+
+      <section className="home-tools">
+        <div className="home-panel-heading"><div><span className="eyebrow">VOTRE BOÎTE À OUTILS</span><h2>Les espaces Zenit</h2></div></div>
+        <div className="home-tool-grid">
+          <Link href="/dashboard/planification"><CalendarDays /><b>Planification</b><span>Calendrier, brouillons et contenus programmés</span><ArrowRight /></Link>
+          <Link href="/dashboard/analyses"><ChartNoAxesCombined /><b>Analyses</b><span>Comprendre l'évolution de vos performances</span><ArrowRight /></Link>
+          <Link href="/dashboard/inbox"><MessageCircle /><b>Boîte de réception</b><span>Centraliser les échanges avec votre audience</span><ArrowRight /></Link>
+          <Link href="/dashboard/rapports"><FileText /><b>Rapports</b><span>Préparer des bilans et partager vos résultats</span><ArrowRight /></Link>
+          <Link href="/dashboard/liens"><Send /><b>Liens intelligents</b><span>Rassembler vos liens et suivre les clics</span><ArrowRight /></Link>
+          <Link href="/dashboard/publicites"><ChartNoAxesCombined /><b>Publicités</b><span>Suivre les campagnes et les budgets</span><ArrowRight /></Link>
+        </div>
+      </section>
+    </main>
+  );
 }
