@@ -72,22 +72,22 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
    <div className="chariow-sync-row"><span>La synchronisation actualise le catalogue et les ventes.</span><Link className="button small" href="/dashboard/boutiques#chariow-details"><RefreshCw size={14}/> Ouvrir le centre de synchronisation</Link></div>
   </section>}
   {!chariow&&isAdmin&&<section id="chariow-connect" className="module-form-card">
-   <div className="eyebrow">CONNEXION SÉCURISÉE</div><h2>Connecter votre boutique Chariow</h2>
-   <p className="module-description">Dans Chariow, créez une clé API en lecture seule depuis les paramètres développeur de votre boutique, puis collez-la ici. Elle n’est jamais affichée à nouveau ni enregistrée dans le navigateur.</p>
+   <div className="eyebrow">MODE API DE LA BOUTIQUE</div><h2>Configurer la connexion Chariow</h2>
+   <p className="module-description">La documentation publique de Chariow prévoit actuellement une clé API propre à la boutique, et non un écran d’autorisation OAuth marchand. En attendant une éventuelle connexion partenaire automatique, cette méthode sert de solution technique de secours.</p>
    <form action={connectChariow} className="module-form">
     <label>Clé API Chariow<input name="api_key" type="password" required minLength={16} autoComplete="off" placeholder="Collez votre clé API Chariow"/></label>
-    <button className="button"><KeyRound size={16}/> Vérifier et connecter Chariow</button>
+    <button className="button"><KeyRound size={16}/> Vérifier la clé API Chariow</button>
    </form>
    <div className="integration-note"><ShieldCheck size={18}/><div><b>Accès protégé</b><p>La clé est validée auprès de Chariow et stockée dans Supabase Vault. Seuls les propriétaires et administrateurs de l’espace peuvent lancer une synchronisation.</p></div></div>
   </section>}
 
   {!maketou&&isAdmin&&<section id="maketou-connect" className="module-form-card">
-   <div className="chariow-connect-head"><div><div className="eyebrow">CONNEXION API / MAKETOU</div><h2>Connecter votre boutique Maketou</h2><p className="module-description">Dans votre tableau de bord Maketou, ouvrez la boutique, puis Autres → Clés API. Collez la clé une seule fois ici ; Zenit vérifie son accès puis la conserve dans Supabase Vault.</p></div><span className="digital-platform-logo maketou">M</span></div>
+   <div className="chariow-connect-head"><div><div className="eyebrow">MODE API DE LA BOUTIQUE</div><h2>Configurer la connexion Maketou</h2><p className="module-description">Maketou rattache sa clé API à une boutique et sa documentation publique ne décrit pas de parcours OAuth marchand. Cette configuration reste donc une méthode API technique tant que le fournisseur ne propose pas d’autorisation automatique.</p></div><span className="digital-platform-logo maketou">M</span></div>
    <form action={connectMaketou} className="module-form">
     <label>Nom de votre boutique<input name="store_name" required minLength={2} placeholder="Ex. Ma boutique de formations"/></label>
     <label>URL publique de la boutique (facultative)<input name="store_url" type="url" placeholder="https://ma-boutique.maketou.com"/></label>
     <label>Clé API Maketou<input name="api_key" type="password" required minLength={16} autoComplete="off" placeholder="Collez votre clé API Maketou"/></label>
-    <button className="button"><KeyRound size={16}/> Vérifier et connecter Maketou</button>
+    <button className="button"><KeyRound size={16}/> Vérifier la clé API Maketou</button>
    </form>
    <div className="integration-note"><ShieldCheck size={18}/><div><b>Clé protégée</b><p>La clé n’est jamais renvoyée au navigateur ni stockée en clair dans les tables métier. Elle est enregistrée dans le coffre-fort Supabase.</p></div></div>
   </section>}
