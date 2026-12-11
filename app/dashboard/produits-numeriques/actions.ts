@@ -212,7 +212,7 @@ async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:strin
  }
  const syncedAt=new Date().toISOString();
  await supabase.from("integration_connections").update({
-  last_synced_at:syncedAt,last_sync_error:null
+  last_synced_at:syncedAt,last_sync_error:null,next_sync_at:null
  }).eq("id",connectionId);
  await supabase.from("data_sources").update({last_synced_at:syncedAt,status:"connected"})
   .eq("workspace_id",workspaceId).contains("config",{connection_id:connectionId});
