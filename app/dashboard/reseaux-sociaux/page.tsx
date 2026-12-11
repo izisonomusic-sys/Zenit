@@ -15,7 +15,7 @@ const social=[
  {id:"facebook",name:"Facebook",description:"Pages, publications, portée et engagement",logo:"https://cdn.simpleicons.org/facebook/1877F2",oauth:true},
  {id:"tiktok",name:"TikTok",description:"Vues vidéo, likes, commentaires et audience",logo:"https://cdn.simpleicons.org/tiktok/000000",oauth:true},
  {id:"youtube",name:"YouTube",description:"Vues, abonnés, commentaires et revenus éligibles",logo:"https://cdn.simpleicons.org/youtube/FF0033",oauth:true},
- {id:"linkedin",name:"LinkedIn",description:"Profil professionnel ; statistiques de page selon les permissions",logo:"https://cdn.simpleicons.org/linkedin/0A66C2",oauth:true},
+ {id:"linkedin",name:"LinkedIn",description:"Profil professionnel ; statistiques de page selon les permissions",logo:"https://cdn.simpleicons.org/linkedin/0A66C2",oauth:false},
  {id:"x",name:"X",description:"Impressions et interactions selon les droits API",logo:"https://cdn.simpleicons.org/x/000000",oauth:false}
 ];
 export default async function SocialPage(){
