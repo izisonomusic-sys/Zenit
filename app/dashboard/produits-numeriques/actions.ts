@@ -1,6 +1,8 @@
 "use server";
+import { Buffer } from "node:buffer";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { ChariowMcpClient, extractChariowNextCursor, extractChariowRecords, findChariowTool, makeChariowToolArgs } from "@/lib/chariow/mcp";
 
 export async function addDigitalProduct(formData:FormData){
  const name=String(formData.get("name")||"").trim();const url=String(formData.get("url")||"").trim();
@@ -30,12 +32,217 @@ export async function connectChariow(formData:FormData){
  redirect("/dashboard/produits-numeriques?chariow_connected=1");
 }
 
+type ChariowOAuthCredential = {
+ auth_type:"mcp_oauth";
+ access_token:string;
+ refresh_token?:string|null;
+ token_type?:string;
+ expires_at?:string|null;
+ client_id:string;
+ client_secret?:string|null;
+ token_endpoint:string;
+ token_endpoint_auth_method?:string;
+ authorization_server?:string;
+ resource:string;
+ redirect_uri:string;
+ scope?:string;
+};
+
+function chariowValue(value:any){
+ if(value&&typeof value==="object")return value.amount??value.value??value.total??null;
+ return value??null;
+}
+
+function chariowDate(value:any){
+ if(!value)return null;
+ const date=new Date(typeof value==="number"&&value<10_000_000_000?value*1000:value);
+ return Number.isNaN(date.getTime())?null:date.toISOString();
+}
+
+function chariowNumeric(value:any){
+ if(value===null||value===undefined||value==="")return null;
+ const numeric=Number(value);
+ return Number.isFinite(numeric)?numeric:null;
+}
+
+async function getChariowMcpCredential(supabase:any,workspaceId:string,connectionId:string,rawSecret:string):Promise<ChariowOAuthCredential>{
+ let credential:ChariowOAuthCredential;
+ try{credential=JSON.parse(rawSecret) as ChariowOAuthCredential;}
+ catch{throw new Error("Legacy REST API key; MCP OAuth is not configured.");}
+ if(credential.auth_type!=="mcp_oauth"||!credential.access_token)throw new Error("Unsupported Chariow credential format.");
+ if(credential.expires_at&&new Date(credential.expires_at).getTime()<=Date.now()+60_000){
+  if(!credential.refresh_token)throw new Error("CHARIOW_REAUTHORIZE");
+  const body=new URLSearchParams({
+   grant_type:"refresh_token",
+   refresh_token:credential.refresh_token,
+   client_id:credential.client_id,
+   resource:credential.resource
+  });
+  const headers:Record<string,string>={"content-type":"application/x-www-form-urlencoded",accept:"application/json"};
+  const authMethod=credential.token_endpoint_auth_method||"none";
+  if(authMethod==="client_secret_post"&&credential.client_secret)body.set("client_secret",credential.client_secret);
+  else if(authMethod==="client_secret_basic"&&credential.client_secret){
+   headers.authorization="Basic "+Buffer.from(credential.client_id+":"+credential.client_secret).toString("base64");
+  }else if(authMethod!=="none"){
+   throw new Error("CHARIOW_REAUTHORIZE");
+  }
+  const response=await fetch(credential.token_endpoint,{
+   method:"POST",headers,body,cache:"no-store",redirect:"error"
+  });
+  const refreshed=await response.json().catch(()=>null);
+  if(!response.ok||!refreshed?.access_token){
+   throw new Error("CHARIOW_REAUTHORIZE");
+  }
+  credential={
+   ...credential,
+   access_token:String(refreshed.access_token),
+   refresh_token:refreshed.refresh_token?String(refreshed.refresh_token):credential.refresh_token,
+   token_type:String(refreshed.token_type||credential.token_type||"Bearer"),
+   expires_at:refreshed.expires_in?new Date(Date.now()+Number(refreshed.expires_in)*1000).toISOString():null,
+   scope:String(refreshed.scope||credential.scope||"")
+  };
+  const {error}=await supabase.rpc("zenit_save_chariow_mcp_connection",{
+   p_workspace_id:workspaceId,
+   p_scopes:String(credential.scope||"").split(/\\s+/).filter(Boolean),
+   p_token_payload:credential
+  });
+  if(error)throw new Error("CHARIOW_REAUTHORIZE");
+ }
+ return credential;
+}
+
+async function callChariowListTool(client:any,tool:any,storeId?:string){
+ const rows:any[]=[];
+ let cursor:string|undefined;
+ for(let page=1;page<=20;page++){
+  const args=makeChariowToolArgs(tool,storeId,cursor,page);
+  for(const required of tool.inputSchema?.required||[]){
+   if(args[required]===undefined){
+    throw new Error("Chariow tool "+tool.name+" requires unsupported parameter "+required);
+   }
+  }
+  const result=await client.callTool(tool.name,args);
+  const current=extractChariowRecords(result);
+  rows.push(...current);
+  const next=extractChariowNextCursor(result);
+  if(next){cursor=next;continue;}
+  const props=tool.inputSchema?.properties||{};
+  const hasPage=Object.keys(props).some((key:string)=>["page","pagenumber"].includes(key.toLowerCase()));
+  const hasLimit=Object.keys(props).some((key:string)=>["limit","perpage","pagesize","take","count"].includes(key.toLowerCase()));
+  if(hasPage&&hasLimit&&current.length>=100)continue;
+  break;
+ }
+ return rows;
+}
+
+async function syncChariowMcp(supabase:any,workspaceId:string,connectionId:string,rawSecret:string){
+ const credential=await getChariowMcpCredential(supabase,workspaceId,connectionId,rawSecret);
+ const client=await ChariowMcpClient.connect(credential.access_token);
+ const tools=await client.listTools();
+ const storesTool=findChariowTool(tools,"list_stores","stores_list");
+ const productsTool=findChariowTool(tools,"list_products","products_list");
+ const salesTool=findChariowTool(tools,"list_sales","sales_list");
+ if(!storesTool||!productsTool||!salesTool){
+  throw new Error("Chariow MCP must expose list_stores, list_products and list_sales.");
+ }
+ const storeResult=await client.callTool(storesTool.name,makeChariowToolArgs(storesTool));
+ const stores=extractChariowRecords(storeResult,["stores"]);
+ if(!stores.length)throw new Error("Chariow MCP did not return any authorized stores.");
+ let imported=0;
+ let productImported=0;
+ for(const store of stores.slice(0,50)){
+  const storeId=String(store.id??store.store_id??store.storeId??store.uuid??"");
+  if(!storeId)continue;
+  const products=await callChariowListTool(client,productsTool,storeId);
+  const productRows:any[]=products.map((product:any)=>{
+   const productId=String(product.id??product.product_id??product.productId??product.document_id??product.product_document_id??"");
+   if(!productId)return null;
+   const price=chariowValue(product.price??product.pricing??product.amount);
+   const rawImage=product.image_url??product.image?.url??product.thumbnail?.url??product.cover?.url??product.images?.[0]?.url??null;
+   return {
+    workspace_id:workspaceId,connection_id:connectionId,external_product_id:storeId+":"+productId,
+    name:String(product.name??product.title??product.label??"Produit Chariow"),
+    product_type:String(product.type??product.product_type??product.kind??"digital"),
+    product_status:String(product.status??(product.is_published===false?"draft":"published")),
+    price:chariowNumeric(price),
+    currency:String(product.currency??product.price?.currency??product.pricing?.currency??"XOF"),
+    public_url:product.url??product.public_url??product.checkout_url??null,
+    image_url:typeof rawImage==="string"?rawImage:null,
+    inventory_quantity:null,
+    payload:{...product,chariow_store_id:storeId,chariow_store_name:store.name??store.store_name??null,source:"mcp_oauth"}
+   };
+  }).filter(Boolean);
+  if(productRows.length){
+   const {error}=await supabase.from("commerce_products").upsert(productRows,{onConflict:"connection_id,external_product_id"});
+   if(error)throw new Error("Could not save Chariow MCP products.");
+   productImported+=productRows.length;
+  }
+
+  const sales=await callChariowListTool(client,salesTool,storeId);
+  const saleRows:any[]=sales.map((sale:any)=>{
+   const saleId=String(sale.id??sale.sale_id??sale.order_id??sale.orderId??"");
+   if(!saleId)return null;
+   const payment=sale.payment??{};
+   const product=sale.product??sale.items?.[0]?.product??{};
+   const amount=chariowValue(sale.amount??sale.total??sale.total_amount??payment.amount);
+   return {
+    workspace_id:workspaceId,connection_id:connectionId,external_sale_id:storeId+":"+saleId,
+    sale_status:String(sale.status??sale.sale_status??"unknown"),
+    payment_status:String(payment.status??sale.payment_status??sale.status??"unknown"),
+    amount:chariowNumeric(amount),
+    original_amount:chariowNumeric(chariowValue(sale.original_amount)),
+    settlement_amount:chariowNumeric(chariowValue(sale.settlement_amount??sale.settlement?.amount)),
+    fee_amount:chariowNumeric(chariowValue(sale.fee_amount??sale.fees??sale.settlement?.fee)),
+    currency:String(sale.currency??sale.amount?.currency??sale.total?.currency??payment.currency??"XOF"),
+    channel:String(sale.channel?.name??sale.channel??"Chariow"),
+    product_id:product.id?storeId+":"+String(product.id):null,
+    product_name:product.name??sale.product_name??sale.items?.[0]?.name??null,
+    product_type:product.type??null,
+    external_customer_id:String(sale.customer?.id??sale.customer_id??"")||null,
+    external_created_at:chariowDate(sale.created_at??sale.createdAt??sale.date),
+    external_completed_at:chariowDate(sale.completed_at??sale.paid_at??sale.updated_at),
+    payload:{...sale,chariow_store_id:storeId,chariow_store_name:store.name??store.store_name??null,source:"mcp_oauth"}
+   };
+  }).filter(Boolean);
+  if(saleRows.length){
+   const {error}=await supabase.from("commerce_sales").upsert(saleRows,{onConflict:"connection_id,external_sale_id"});
+   if(error)throw new Error("Could not save Chariow MCP sales.");
+   imported+=saleRows.length;
+  }
+ }
+ const syncedAt=new Date().toISOString();
+ await supabase.from("integration_connections").update({
+  last_synced_at:syncedAt,last_sync_error:null,next_sync_at:null
+ }).eq("id",connectionId);
+ await supabase.from("data_sources").update({last_synced_at:syncedAt,status:"connected"})
+  .eq("workspace_id",workspaceId).contains("config",{connection_id:connectionId});
+ return {imported,productImported,storeCount:stores.length};
+}
+
 export async function syncChariow(formData:FormData){
  const connectionId=String(formData.get("connection_id")||"");if(!connectionId)redirect("/dashboard/boutiques?sync_error=connection");
  const supabase=await createClient();const{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const{data:memberships}=await supabase.from("workspace_members").select("workspace_id,role").eq("user_id",user.id).limit(1);const membership=memberships?.[0];if(!membership)redirect("/dashboard");
  if(!["owner","admin"].includes(membership.role))redirect("/dashboard/boutiques?sync_error=permission");
+ const{data:connection,error:connectionError}=await supabase.from("integration_connections").select("id,workspace_id")
+  .eq("id",connectionId).eq("workspace_id",membership.workspace_id).eq("provider","chariow").maybeSingle();
+ if(connectionError||!connection)redirect("/dashboard/boutiques?sync_error=connection");
  const{data:apiKey,error:keyError}=await supabase.rpc("zenit_get_chariow_secret",{p_connection_id:connectionId});if(keyError||!apiKey)redirect("/dashboard/boutiques?sync_error=secret");
+ let storedCredential:any=null;
+ try{storedCredential=JSON.parse(String(apiKey));}catch{/* Legacy API key is plain text. */}
+ if(storedCredential?.auth_type==="mcp_oauth"){
+  let mcpResult:{imported:number;productImported:number;storeCount:number};
+  try{
+   mcpResult=await syncChariowMcp(supabase,membership.workspace_id,connectionId,String(apiKey));
+  }catch(error){
+   console.error("[ZENIT Chariow MCP sync]",error);
+   if(String(error).includes("CHARIOW_REAUTHORIZE")||String(error).includes("401")||String(error).includes("Unauthorized")){
+    redirect("/dashboard/boutiques?sync_error=reauthorize");
+   }
+   redirect("/dashboard/boutiques?sync_error=mcp");
+  }
+  redirect("/dashboard/boutiques?synced="+mcpResult.imported+"&products="+mcpResult.productImported+"&stores="+mcpResult.storeCount);
+ }
  let cursor:string|null=null;let imported=0;let productImported=0;let pages=0;
  try{
   // Importer d'abord le catalogue Chariow (produits digitaux).

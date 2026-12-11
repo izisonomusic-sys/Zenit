@@ -2,7 +2,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {ArrowUpRight,BookOpen,Download,Package,ShoppingBag,CheckCircle2,PlugZap,KeyRound,RefreshCw,Store,ShieldCheck} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
-import {addDigitalProduct,connectChariow,addMaketouProduct,connectMaketou,createMaketouCheckout,syncMaketouCart} from "./actions";
+import {addDigitalProduct,addMaketouProduct,connectMaketou,createMaketouCheckout,syncMaketouCart} from "./actions";
 export const dynamic="force-dynamic";
 const money=(value:number,currency:string)=>{try{return new Intl.NumberFormat("fr-FR",{style:"currency",currency:currency||"XOF",maximumFractionDigits:0}).format(value);}catch{return value.toLocaleString("fr-FR")+" "+currency;}};
 export default async function DigitalProductsPage({searchParams}:{searchParams:Promise<{added?:string;error?:string;chariow_connected?:string;chariow_error?:string;maketou_connected?:string;maketou_error?:string;maketou_product_added?:string}>}){
@@ -41,8 +41,8 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
   <header className="dashboard-header"><div><div className="eyebrow">ZENIT / COMMERCE DIGITAL</div><h1>Produits numériques.</h1><p>Regroupez vos ebooks, formations, fichiers, licences et offres vendues en ligne. Suivez les produits importés et leurs ventes dans un même espace.</p></div><span className="status-pill">{catalog.length+products.length} produit(s) visibles</span></header>
   {paramsValue.added&&<div className="success-banner"><CheckCircle2 size={16}/> Produit ajouté à votre espace.</div>}
   {paramsValue.error&&<div className="form-message">Impossible d’ajouter le produit. Vérifiez les informations et vos droits.</div>}
-  {paramsValue.chariow_connected&&<div className="success-banner"><CheckCircle2 size={16}/> Votre boutique Chariow est autorisée et sa clé a été stockée de façon sécurisée.</div>}
-  {paramsValue.chariow_error&&<div className="form-message">Connexion Chariow non terminée ({paramsValue.chariow_error}). Vérifiez la clé API et les droits administrateur.</div>}
+  {paramsValue.chariow_connected&&<div className="success-banner"><CheckCircle2 size={16}/> Votre accès Chariow est autorisé. Zenit peut lire les données des boutiques que vous avez sélectionnées.</div>}
+  {paramsValue.chariow_error&&<div className="form-message">Connexion Chariow non terminée ({paramsValue.chariow_error}). Vérifiez vos droits et réessayez.</div>}
   {paramsValue.maketou_connected&&<div className="success-banner"><CheckCircle2 size={16}/> La clé Maketou a été vérifiée et stockée de façon sécurisée.</div>}
   {paramsValue.maketou_product_added&&<div className="success-banner"><CheckCircle2 size={16}/> La référence produit Maketou a été enregistrée dans Zenit.</div>}
   {paramsValue.maketou_error&&<div className="form-message">Action Maketou impossible ({paramsValue.maketou_error}). Vérifiez l’identifiant du produit, la clé API ou l’état du panier.</div>}
@@ -51,7 +51,7 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
    <article className="digital-platform-card">
     <div className="digital-platform-head"><span className="digital-platform-logo chariow">C</span><span className={chariow?"workspace-ready":"integration-pending"}>{chariow?"Connectée":"À connecter"}</span></div>
     <h3>Chariow</h3><p>Importez le catalogue de produits numériques, les ventes et les montants encaissés depuis votre boutique.</p>
-    {chariow?<><small><CheckCircle2 size={14}/> {catalog.length} produit(s) · {sales.length} vente(s) importée(s)</small><Link className="button small" href="/dashboard/boutiques#chariow-details">Voir les ventes et synchroniser <ArrowUpRight size={14}/></Link></>:<><small>Mode API manuel : une clé propre à cette boutique est requise actuellement.</small>{isAdmin&&<Link className="integration-add" href="#chariow-connect">Configurer l’API <ArrowUpRight size={14}/></Link>}</>}
+    {chariow?<><small><CheckCircle2 size={14}/> {catalog.length} produit(s) · {sales.length} vente(s) importée(s)</small><Link className="button small" href="/dashboard/boutiques#chariow-details">Voir les ventes et synchroniser <ArrowUpRight size={14}/></Link></>:<><small>Connexion officielle Chariow : sélectionnez les boutiques et accordez un accès en lecture seule.</small>{isAdmin&&<Link className="integration-add" href="/api/integrations/chariow/start">Connecter Chariow <ArrowUpRight size={14}/></Link>}</>}
    </article>
    <article className="digital-platform-card">
     <div className="digital-platform-head"><span className="digital-platform-logo maketou">M</span><span className={maketou?"workspace-ready":"integration-pending"}>{maketou?"Connectée":"À connecter"}</span></div>
@@ -72,13 +72,12 @@ export default async function DigitalProductsPage({searchParams}:{searchParams:P
    <div className="chariow-sync-row"><span>La synchronisation actualise le catalogue et les ventes.</span><Link className="button small" href="/dashboard/boutiques#chariow-details"><RefreshCw size={14}/> Ouvrir le centre de synchronisation</Link></div>
   </section>}
   {!chariow&&isAdmin&&<section id="chariow-connect" className="module-form-card">
-   <div className="eyebrow">MODE API DE LA BOUTIQUE</div><h2>Configurer la connexion Chariow</h2>
-   <p className="module-description">La documentation publique de Chariow prévoit actuellement une clé API propre à la boutique, et non un écran d’autorisation OAuth marchand. En attendant une éventuelle connexion partenaire automatique, cette méthode sert de solution technique de secours.</p>
-   <form action={connectChariow} className="module-form">
-    <label>Clé API Chariow<input name="api_key" type="password" required minLength={16} autoComplete="off" placeholder="Collez votre clé API Chariow"/></label>
-    <button className="button"><KeyRound size={16}/> Vérifier la clé API Chariow</button>
-   </form>
-   <div className="integration-note"><ShieldCheck size={18}/><div><b>Accès protégé</b><p>La clé est validée auprès de Chariow et stockée dans Supabase Vault. Seuls les propriétaires et administrateurs de l’espace peuvent lancer une synchronisation.</p></div></div>
+   <div className="eyebrow">AUTORISATION OFFICIELLE / CHARIOW</div><h2>Connecter une boutique Chariow</h2>
+   <p className="module-description">Cliquez ci-dessous pour ouvrir le site officiel de Chariow. Connectez-vous à votre compte, sélectionnez la ou les boutiques à relier à Zenit, puis choisissez <b>Read only</b> (lecture seule) et autorisez l’accès. Vous reviendrez automatiquement dans votre espace privé Zenit.</p>
+   <div className="chariow-oauth-actions">
+    <Link className="button" href="/api/integrations/chariow/start"><PlugZap size={16}/> Se connecter avec Chariow <ArrowUpRight size={14}/></Link>
+    <span><ShieldCheck size={16}/> Votre mot de passe reste chez Chariow. Vous pouvez révoquer l’accès depuis votre compte Chariow.</span>
+   </div>
   </section>}
 
   {!maketou&&isAdmin&&<section id="maketou-connect" className="module-form-card">
