@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
-import {Activity,ArrowUpRight,BarChart3,CalendarDays,ChartNoAxesCombined,Globe2,Package,ShoppingBag,Store,Users,Wallet} from "lucide-react";
+import {Activity,ArrowUpRight,BarChart3,CalendarDays,ChartNoAxesCombined,Globe2,Package,ShoppingBag,Store,Users,Wallet,PlugZap} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 const number=(value:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(value)||0);
