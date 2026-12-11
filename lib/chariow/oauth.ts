@@ -77,7 +77,9 @@ function parseResourceMetadataChallenge(value: string | null) {
 
 async function fetchJson(url: string, init?: RequestInit) {
   if (!isTrustedChariowUrl(url)) throw new Error("Chariow OAuth discovery returned an untrusted URL.");
-  const response = await fetch(url, { headers: { "MCP-Protocol-Version": "2025-03-26", accept: "application/json", ...(init?.headers || {}) }, ...init, cache: "no-store", redirect: "error" });
+  const headers = new Headers({ "MCP-Protocol-Version": "2025-03-26", accept: "application/json" });
+  new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+  const response = await fetch(url, { ...init, headers, cache: "no-store", redirect: "error" });
   const body = await response.text();
   let json: any = null;
   try { json = body ? JSON.parse(body) : null; } catch { /* parsed below as a protocol error */ }
