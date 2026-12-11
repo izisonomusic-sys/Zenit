@@ -1,14 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 
 export const CHARIOW_MCP_ENDPOINT = "https://mcp.chariow.com/public";
-const CHARIOW_HOST = "mcp.chariow.com";
 const REDIRECT_PATH = "/api/integrations/chariow/callback";
-
-export type ChariowOAuthRegistration = {
-  authorizationUrl: string;
-  stateHash: string;
-  metadata: Record<string, unknown>;
-};
 
 type ResourceMetadata = {
   resource?: string;
