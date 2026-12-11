@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import {
   ArrowRight, CalendarDays, ChartNoAxesCombined, CirclePlus, Clock3,
   FileText, Instagram, MessageCircle, Send, Users, Youtube,
-  Store, Package, Globe2, ShoppingBag, PlugZap, Layers3
+  Store, Package, Globe2, ShoppingBag, PlugZap
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -168,7 +168,7 @@ export default async function DashboardPage() {
 
         <article className="home-panel home-connect-panel">
           <div className="home-panel-heading"><div><span className="eyebrow">VOS INTÉGRATIONS</span><h2>Outils connectés</h2></div><Link href="/dashboard/integrations">Gérer <ArrowRight size={14} /></Link></div>
-          {connected.length === 0 ? (
+          {connectedTools === 0 ? (
             <div className="home-empty compact">
               <Users size={23} />
               <b>Aucun outil relié pour le moment</b>
