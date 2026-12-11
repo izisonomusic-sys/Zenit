@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  Activity, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined,
+  Activity, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, FileBarChart,
   FileText, Inbox, Link2, Megaphone, MessageCircle, ShieldCheck,
   Sparkles, Users, Workflow
 } from "lucide-react";

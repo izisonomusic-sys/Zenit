@@ -19,8 +19,8 @@ export default async function SaaSDetailPage({params}:{params:Promise<{projectId
   supabase.from("events").select("id",{count:"exact",head:true}).eq("project_id",projectId).in("event_name",["page_view","$pageview","pageview"]),
   supabase.from("events").select("id,event_name,event_time,page_url,anonymous_id,session_id,properties").eq("project_id",projectId).order("event_time",{ascending:false}).limit(100),
   supabase.from("events").select("id,event_name,event_time,properties").eq("project_id",projectId).eq("event_name","app_snapshot").order("event_time",{ascending:false}).limit(1),
-  supabase.from("data_sources").select("id,status").eq("project_id",projectId),
-  supabase.from("integration_connections").select("id,status").eq("project_id",projectId),
+  supabase.from("data_sources").select("id,status,last_synced_at").eq("project_id",projectId),
+  supabase.from("integration_connections").select("id,status,last_synced_at").eq("project_id",projectId),
  ]);
  const rows=(events||[]) as EventRow[];
  const sessions=new Set(rows.map(e=>e.session_id).filter(Boolean));

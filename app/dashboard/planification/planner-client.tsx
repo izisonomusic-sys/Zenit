@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Clock, FileText,
+  ArrowLeft, ArrowRight, CalendarDays, Clock3, Clock, FileText,
   Filter, Instagram, Facebook, Youtube, Linkedin, Send, Plus,
   X, Trash2, Image as ImageIcon, List
 } from "lucide-react";
@@ -162,7 +162,7 @@ export default function PlannerClient({ month, posts }: { month: string; posts: 
           <button type="button" className="planner-filter-btn" onClick={() => setShowFilters(!showFilters)}>
             <Filter size={15} /> Filtres
           </button>
-          <span className="planner-timezone"><Clock size={13} /> Africa de l’Ouest</span>
+          <span className="planner-timezone"><Clock3 size={13} /> Africa de l’Ouest</span>
         </div>
       </div>
 
