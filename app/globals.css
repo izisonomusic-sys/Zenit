@@ -1133,3 +1133,27 @@ body{background:var(--zenit-bg);color:var(--zenit-ink)}
   .overview-tool-grid{grid-template-columns:1fr}
   .overview-panel{padding:15px}
 }
+
+
+/* OAuth feedback and integration-method clarity */
+.overview-oauth-success{
+  display:flex;align-items:center;gap:11px;flex-wrap:wrap;
+  margin:0 0 18px;padding:12px 14px;
+  background:#eaf8f1;border:1px solid #cdebdc;border-radius:11px;color:#176c53;
+}
+.overview-oauth-success>span{
+  width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;
+  background:#d6f2e3;border-radius:50%;font-weight:900;
+}
+.overview-oauth-success>div{display:grid;gap:3px;min-width:0;flex:1}
+.overview-oauth-success b{font-size:10px}
+.overview-oauth-success small{font-size:9px;line-height:1.5;color:#57816e}
+.overview-oauth-success>a{display:flex;align-items:center;gap:5px;color:#176c53;font-size:9px;font-weight:800;text-decoration:none}
+.catalogue-auth-note{
+  display:flex;align-items:flex-start;gap:11px;margin:0 0 17px;padding:14px 16px;
+  background:#eef5ff;border:1px solid #d9e7fc;border-radius:12px;color:#55749b;
+}
+.catalogue-auth-note>svg{flex:0 0 19px;margin-top:1px;color:#3771c6}
+.catalogue-auth-note>div{display:grid;gap:4px}
+.catalogue-auth-note b{color:#34587f;font-size:11px}
+.catalogue-auth-note p{margin:0;color:#6c83a0;font-size:9px;line-height:1.65}
