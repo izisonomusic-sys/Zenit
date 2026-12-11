@@ -19,7 +19,7 @@ export async function refreshProviderToken(provider:string,current:Token):Promis
   const q=new URLSearchParams({grant_type:"fb_exchange_token",client_id:process.env.META_APP_ID,client_secret:process.env.META_APP_SECRET,fb_exchange_token:current.access_token});url="https://graph.facebook.com/v27.0/oauth/access_token?"+q.toString();method="GET";
  }else if(provider==="shopify"){
   const shop=String(current.shop_domain||"");
-  if(!/^[a-z0-9][a-z0-9-]*\\.myshopify\\.com$/.test(shop)||!current.refresh_token||!process.env.SHOPIFY_CLIENT_ID||!process.env.SHOPIFY_CLIENT_SECRET)throw new Error("La connexion Shopify doit être réautorisée : jeton ou identifiants manquants.");
+  if(!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(shop)||!current.refresh_token||!process.env.SHOPIFY_CLIENT_ID||!process.env.SHOPIFY_CLIENT_SECRET)throw new Error("La connexion Shopify doit être réautorisée : jeton ou identifiants manquants.");
   if(current.refresh_expires_at&&new Date(String(current.refresh_expires_at)).getTime()<=Date.now())throw new Error("Le jeton de renouvellement Shopify a expiré. Reconnectez la boutique.");
   url="https://"+shop+"/admin/oauth/access_token";
   form.set("client_id",process.env.SHOPIFY_CLIENT_ID);
