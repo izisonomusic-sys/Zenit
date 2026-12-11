@@ -129,7 +129,7 @@ async function discoverAuthorizationServer(issuer: string): Promise<Authorizatio
         return {
           ...metadata,
           issuer: metadata.issuer || issuer,
-          registration_endpoint: metadata.registration_endpoint || undefined
+          registration_endpoint: metadata.registration_endpoint || new URL("/register", new URL(issuer).origin).toString()
         };
       }
     } catch {
