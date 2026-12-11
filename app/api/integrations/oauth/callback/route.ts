@@ -124,7 +124,7 @@ export async function GET(request:NextRequest){
    p_workspace_id:state.workspace_id,p_provider:provider,p_display_name:displayName,p_external_account_id:externalId,p_scopes:scopes,p_token_payload:payload
   });
   if(saveError)return fail("token_storage_failed");
-  return NextResponse.redirect(new URL("/dashboard/integrations?oauth=success&provider="+provider,request.url));
+  return NextResponse.redirect(new URL("/dashboard?oauth=success&provider="+provider,request.url));
  }catch(error){
   console.error("[ZENIT OAuth callback]",provider,error);
   return fail("provider_error");
