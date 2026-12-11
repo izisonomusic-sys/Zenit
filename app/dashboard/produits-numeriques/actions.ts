@@ -214,9 +214,9 @@ export async function syncChariow(formData:FormData){
  let storedCredential:any=null;
  try{storedCredential=JSON.parse(String(apiKey));}catch{/* Legacy API key is plain text. */}
  if(storedCredential?.auth_type==="mcp_oauth"){
+  let mcpResult:{imported:number;productImported:number;storeCount:number};
   try{
-   const result=await syncChariowMcp(supabase,membership.workspace_id,connectionId,String(apiKey));
-   redirect("/dashboard/boutiques?synced="+result.imported+"&products="+result.productImported+"&stores="+result.storeCount);
+   mcpResult=await syncChariowMcp(supabase,membership.workspace_id,connectionId,String(apiKey));
   }catch(error){
    console.error("[ZENIT Chariow MCP sync]",error);
    if(String(error).includes("CHARIOW_REAUTHORIZE")||String(error).includes("401")||String(error).includes("Unauthorized")){
@@ -224,6 +224,7 @@ export async function syncChariow(formData:FormData){
    }
    redirect("/dashboard/boutiques?sync_error=mcp");
   }
+  redirect("/dashboard/boutiques?synced="+mcpResult.imported+"&products="+mcpResult.productImported+"&stores="+mcpResult.storeCount);
  }
  let cursor:string|null=null;let imported=0;let productImported=0;let pages=0;
  try{
