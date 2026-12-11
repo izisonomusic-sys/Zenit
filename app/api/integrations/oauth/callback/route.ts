@@ -52,7 +52,7 @@ export async function GET(request:NextRequest){
  if(!creds.id||!creds.secret)return fail("provider_not_configured");
 
  try{
-  const siteUrl=(process.env.NEXT_PUBLIC_SITE_URL||new URL(request.url).origin).replace(/\/+$/,"");
+  const siteUrl="https://zenit-unv7.onrender.com";
   const redirectUri=siteUrl+"/api/integrations/oauth/callback";
   let tokenData:any;
   let shopDomain:string|undefined;
