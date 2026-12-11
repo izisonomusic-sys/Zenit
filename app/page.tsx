@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   Activity, ArrowRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, FileBarChart,
-  FileText, Inbox, Link2, Megaphone, MessageCircle, ShieldCheck,
+  FileText, Inbox, Link2, Megaphone, MessageCircle, ShieldCheck, ShoppingBag, Package, Gauge,
   Sparkles, Users, Workflow
 } from "lucide-react";
 
@@ -11,7 +11,10 @@ const features = [
   { icon: Inbox, number: "03", title: "Boîte de réception", text: "Retrouvez progressivement vos conversations et commentaires dans un espace de travail unique." },
   { icon: FileBarChart, number: "04", title: "Rapports", text: "Transformez vos indicateurs en bilans simples à lire et faciles à partager avec vos clients." },
   { icon: Link2, number: "05", title: "Liens intelligents", text: "Rassemblez vos pages, produits, boutiques et contacts sur une page de liens à votre image." },
-  { icon: Megaphone, number: "06", title: "Publicités", text: "Gardez une vue d'ensemble sur vos campagnes, vos dépenses et les résultats obtenus." }
+  { icon: Megaphone, number: "06", title: "Publicités", text: "Gardez une vue d'ensemble sur vos campagnes, vos dépenses et les résultats obtenus." },
+  { icon: ShoppingBag, number: "07", title: "Boutiques et ventes", text: "Rassemblez les ventes et les performances de vos boutiques connectées dans un même espace." },
+  { icon: Package, number: "08", title: "Produits numériques", text: "Suivez vos produits digitaux, vos commandes et les revenus de vos plateformes de vente." },
+  { icon: Gauge, number: "09", title: "Sites et applications SaaS", text: "Mesurez les visites, l’activité et les événements importants de vos sites et applications." }
 ];
 
 export default function Home() {
@@ -37,8 +40,8 @@ export default function Home() {
       <section className="landing-hero" id="plateforme">
         <div className="landing-hero-copy">
           <span className="landing-eyebrow"><i /> LE POSTE DE PILOTAGE DE VOTRE PRÉSENCE NUMÉRIQUE</span>
-          <h1>Votre présence sociale.<br /><em>Une vision plus claire.</em></h1>
-          <p>Planifiez vos contenus, suivez vos performances et organisez votre relation avec votre audience depuis un seul espace. Zenit accompagne les entrepreneurs, les marques, les créateurs et les agences.</p>
+          <h1>Vos réseaux. Vos ventes.<br /><em>Votre activité, réunie.</em></h1>
+          <p>Gérez vos réseaux sociaux, connectez vos boutiques, suivez vos ventes et mesurez l’activité de vos sites et applications depuis un seul espace. Zenit accompagne les entrepreneurs, les marques, les créateurs et les agences.</p>
           <div className="landing-hero-actions">
             <Link href="/signup" className="button">Commencer avec Zenit <ArrowUpRight size={17} /></Link>
             <a href="#fonctionnalites" className="landing-text-link">Découvrir les outils <ArrowRight size={15} /></a>
@@ -73,14 +76,14 @@ export default function Home() {
       </section>
 
       <section className="landing-strip">
-        <span>UN ESPACE POUR VOS RÉSEAUX</span>
+        <span>VOTRE ACTIVITÉ NUMÉRIQUE, AU MÊME ENDROIT</span>
         <b>INSTAGRAM</b><b>FACEBOOK</b><b>TIKTOK</b><b>YOUTUBE</b><b>LINKEDIN</b><b>ET PLUS ENCORE</b>
       </section>
 
       <section className="landing-features" id="fonctionnalites">
         <div className="landing-section-heading">
-          <div><span className="landing-eyebrow">LES OUTILS ESSENTIELS</span><h2>Tout votre travail social.<br /><em>Dans un seul espace.</em></h2></div>
-          <p>Moins de changements d'applications. Plus de visibilité sur ce que vous préparez, publiez et améliorez.</p>
+          <div><span className="landing-eyebrow">LES OUTILS ESSENTIELS</span><h2>Tout votre écosystème numérique.<br /><em>Dans un seul espace.</em></h2></div>
+          <p>Moins d’outils dispersés. Plus de visibilité sur vos contenus, vos ventes, vos clients et vos applications.</p>
         </div>
         <div className="landing-feature-grid">
           {features.map((feature) => {
@@ -99,7 +102,7 @@ export default function Home() {
         <div className="landing-workflow-copy">
           <span className="landing-eyebrow">UN PARCOURS SIMPLE</span>
           <h2>De l'idée<br />à l'action.</h2>
-          <p>Zenit est conçu pour vous aider à garder le fil de votre communication. Commencez par vos comptes, préparez votre calendrier et apprenez à partir des résultats que les plateformes rendent disponibles.</p>
+          <p>Zenit vous aide à piloter toute votre activité numérique : connectez vos plateformes, organisez vos opérations et suivez les données réellement disponibles.</p>
           <Link href="/signup" className="button">Créer mon espace <ArrowUpRight size={16} /></Link>
         </div>
         <div className="landing-steps">
