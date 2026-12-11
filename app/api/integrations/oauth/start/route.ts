@@ -51,7 +51,7 @@ export async function GET(request:NextRequest){
   return NextResponse.redirect(auth);
  }
  const auth=new URL(cfg.authorizeUrl);
- auth.searchParams.set("client_id",cfg.clientId);
+ if(provider!=="tiktok")auth.searchParams.set("client_id",cfg.clientId);
  auth.searchParams.set("redirect_uri",redirectUri);
  auth.searchParams.set("response_type","code");
  auth.searchParams.set("scope",cfg.scopes.join(provider==="tiktok"?",":" "));
